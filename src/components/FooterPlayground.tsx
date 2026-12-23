@@ -48,6 +48,24 @@ interface FooterPlaygroundProps {
     onShakeReady?: (shakeFn: () => void) => void;
 }
 
+type DevicePlatform = "android" | "ios" | "other";
+
+function detectPlatform(): DevicePlatform {
+    if (typeof navigator === "undefined") return "other";
+    const ua = navigator.userAgent || "";
+    if (/Android/i.test(ua)) return "android";
+    if (
+        /iPad|iPhone|iPod/i.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
+    ) {
+        return "ios";
+    }
+    return "other";
+}
+
+const SENSOR_PROBE_TIMEOUT_MS = 1500;
+const TILT_SENSITIVITY_DEG = 42;
+
 export default function FooterPlayground({ onShakeReady }: FooterPlaygroundProps = {}) {
     const containerRef = useRef<HTMLDivElement>(null);
     const elementsRef = useRef<(HTMLDivElement | null)[]>([]);
@@ -58,31 +76,16 @@ export default function FooterPlayground({ onShakeReady }: FooterPlaygroundProps
         return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     });
 
-    // Mobile & Tablet Visibility Flag
-    const [isMobileOrTablet, setIsMobileOrTablet] = useState(() => {
-        if (typeof window === "undefined") return false;
-        const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-        const isSmallScreen = window.innerWidth < 1024;
-        return isTouch || isSmallScreen;
-    });
-
-    // Mobile Tilt Physics States
-    const [isMotionActive, setIsMotionActive] = useState(() => {
-        if (typeof window === "undefined" || !("DeviceOrientationEvent" in window)) return false;
-        const doe = window.DeviceOrientationEvent as unknown as {
-            requestPermission?: () => Promise<"granted" | "denied">;
-        };
-        return typeof doe.requestPermission !== "function";
-    });
-    const [statusFeedback, setStatusFeedback] = useState<string | null>(null);
+    // Platform & Android-only device-tilt states
+    // iOS and desktop intentionally keep device-tilt disabled with no UI prompts.
+    const [platform] = useState<DevicePlatform>(() => detectPlatform());
+    const [motionState, setMotionState] = useState<"idle" | "active" | "fallback" | "unavailable">("idle");
 
     // Gravity tracking for smooth physics interpolation
     const targetGravityRef = useRef<{ x: number; y: number }>({ x: 0, y: 1.0 });
-    const isMotionActiveRef = useRef(
-        typeof window !== "undefined" &&
-        "DeviceOrientationEvent" in window &&
-        typeof (window.DeviceOrientationEvent as unknown as { requestPermission?: () => unknown }).requestPermission !== "function"
-    );
+    const isMotionActiveRef = useRef(false);
+    const probeTimerRef = useRef<number | null>(null);
+    const orientationListenerAttachedRef = useRef(false);
 
     // Physics references
     const engineRef = useRef<Matter.Engine | null>(null);
@@ -97,17 +100,6 @@ export default function FooterPlayground({ onShakeReady }: FooterPlaygroundProps
     const activeDragBodyRef = useRef<Matter.Body | null>(null);
     const dragPointerHistoryRef = useRef<{ x: number; y: number; time: number }[]>([]);
     const isDraggingRef = useRef(false);
-
-    // Keep mobile/tablet flag up to date on resize
-    useEffect(() => {
-        const handleResize = () => {
-            const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-            const isSmallScreen = window.innerWidth < 1024;
-            setIsMobileOrTablet(isTouch || isSmallScreen);
-        };
-        window.addEventListener("resize", handleResize);
-        return () => window.removeEventListener("resize", handleResize);
-    }, []);
 
     // Listen for prefers-reduced-motion changes
     useEffect(() => {
@@ -268,7 +260,14 @@ export default function FooterPlayground({ onShakeReady }: FooterPlaygroundProps
         }
     }, [onShakeReady, handleShake]);
 
-    // Handle device orientation events (Phone Tilt Physics)
+    const clearProbeTimer = useCallback(() => {
+        if (probeTimerRef.current !== null) {
+            window.clearTimeout(probeTimerRef.current);
+            probeTimerRef.current = null;
+        }
+    }, []);
+
+    // Handle device orientation events (subtle Android tilt physics)
     const handleOrientation = useCallback((e: DeviceOrientationEvent) => {
         const gamma = e.gamma; // [-90, 90] left/right
         const beta = e.beta;   // [-180, 180] front/back
@@ -277,11 +276,18 @@ export default function FooterPlayground({ onShakeReady }: FooterPlaygroundProps
             return;
         }
 
+        // Confirm real orientation events are arriving and activate immediately
+        if (!isMotionActiveRef.current) {
+            clearProbeTimer();
+            isMotionActiveRef.current = true;
+            setMotionState("active");
+        }
+
         // Screen orientation compensation (portrait vs landscape)
         const orientationAngle =
-            (window.screen?.orientation?.angle ??
+            window.screen?.orientation?.angle ??
             (window.orientation as number) ??
-            0);
+            0;
 
         let rawX = gamma;
         let rawY = beta - 45; // 45° is natural handheld viewing angle
@@ -297,68 +303,77 @@ export default function FooterPlayground({ onShakeReady }: FooterPlaygroundProps
             rawY = -(beta - 45);
         }
 
-        // Sensitivity: 30° tilt achieves full 1.0 gravity force
-        const SENSITIVITY = 30;
-        const gx = Math.max(-1.8, Math.min(1.8, (rawX / SENSITIVITY) * 1.0));
-        // Normal baseline is 1.0 downward gravity when rawY = 0
-        const gy = Math.max(-1.8, Math.min(1.8, 1.0 + (rawY / SENSITIVITY) * 1.0));
+        // Smooth, subtle sensitivity so tilt glides naturally without feeling twitchy
+        const gx = Math.max(-1.25, Math.min(1.25, (rawX / TILT_SENSITIVITY_DEG) * 0.85));
+        const gy = Math.max(0.2, Math.min(1.35, 1.0 + (rawY / TILT_SENSITIVITY_DEG) * 0.55));
 
         targetGravityRef.current = { x: gx, y: gy };
-    }, []);
+    }, [clearProbeTimer]);
 
-    // Enable tilt motion tracking
-    const enableMotion = useCallback(() => {
-        setIsMotionActive(true);
-        isMotionActiveRef.current = true;
-        setStatusFeedback(null);
-        window.addEventListener("deviceorientation", handleOrientation, true);
-    }, [handleOrientation]);
-
-    // Disable tilt motion and restore standard gravity
-    const disableMotion = useCallback(() => {
-        setIsMotionActive(false);
+    const detachOrientationListener = useCallback(() => {
+        clearProbeTimer();
+        if (orientationListenerAttachedRef.current) {
+            window.removeEventListener("deviceorientation", handleOrientation, true);
+            orientationListenerAttachedRef.current = false;
+        }
         isMotionActiveRef.current = false;
-        window.removeEventListener("deviceorientation", handleOrientation, true);
         targetGravityRef.current = { x: 0, y: 1.0 };
-    }, [handleOrientation]);
+    }, [clearProbeTimer, handleOrientation]);
 
-    // Auto-activate motion for un-gated browsers (Android, Chrome, Firefox)
+    const startOrientationProbe = useCallback(
+        (fallbackOnTimeout: "fallback" | "unavailable") => {
+            if (typeof window === "undefined" || !("DeviceOrientationEvent" in window)) {
+                setMotionState(fallbackOnTimeout);
+                return;
+            }
+
+            if (!orientationListenerAttachedRef.current) {
+                window.addEventListener("deviceorientation", handleOrientation, true);
+                orientationListenerAttachedRef.current = true;
+            }
+
+            clearProbeTimer();
+            probeTimerRef.current = window.setTimeout(() => {
+                probeTimerRef.current = null;
+                if (!isMotionActiveRef.current) {
+                    setMotionState(fallbackOnTimeout);
+                }
+            }, SENSOR_PROBE_TIMEOUT_MS);
+        },
+        [clearProbeTimer, handleOrientation]
+    );
+
+    // Automatically initialize orientation detection on Android only (respecting reduced motion)
     useEffect(() => {
-        if (isMotionActiveRef.current) {
-            window.addEventListener("deviceorientation", handleOrientation, true);
-            return () => {
-                window.removeEventListener("deviceorientation", handleOrientation, true);
-            };
-        }
-    }, [handleOrientation]);
-
-    // Toggle motion control with iOS permission flow & HTTPS check
-    const toggleMotion = useCallback(async () => {
-        if (isMotionActiveRef.current) {
-            disableMotion();
+        if (platform !== "android" || isReducedMotion) {
+            detachOrientationListener();
             return;
         }
 
-        // If accessed over plain HTTP on LAN IP, motion sensors are blocked by mobile OS security policy
-        if (
-            typeof window !== "undefined" &&
-            window.location.protocol === "http:" &&
-            window.location.hostname !== "localhost" &&
-            window.location.hostname !== "127.0.0.1"
-        ) {
-            setStatusFeedback("Redirecting to HTTPS for sensors...");
-            window.location.href = window.location.href.replace("http://", "https://");
-            return;
-        }
+        const initTimer = window.setTimeout(() => {
+            if (typeof window === "undefined" || !("DeviceOrientationEvent" in window) || !window.isSecureContext) {
+                setMotionState("fallback");
+                return;
+            }
+            startOrientationProbe("fallback");
+        }, 0);
 
-        // Check if DeviceOrientationEvent exists in window
+        return () => {
+            window.clearTimeout(initTimer);
+            detachOrientationListener();
+        };
+    }, [platform, isReducedMotion, startOrientationProbe, detachOrientationListener]);
+
+    // Single understated manual retry for Android when automatic sensor detection fell back
+    const handleEnableMotion = useCallback(async () => {
+        if (platform !== "android" || isReducedMotion || isMotionActiveRef.current) return;
+
         if (typeof window === "undefined" || !("DeviceOrientationEvent" in window)) {
-            setStatusFeedback("Sensors not supported on this browser");
-            setTimeout(() => setStatusFeedback(null), 3500);
+            setMotionState("unavailable");
             return;
         }
 
-        // iOS 13+ permission gate check
+        // Feature-detect optional requestPermission() without assuming Android exposes it
         const doe = window.DeviceOrientationEvent as unknown as {
             requestPermission?: () => Promise<"granted" | "denied">;
         };
@@ -366,29 +381,18 @@ export default function FooterPlayground({ onShakeReady }: FooterPlaygroundProps
         if (typeof doe.requestPermission === "function") {
             try {
                 const response = await doe.requestPermission();
-                if (response === "granted") {
-                    enableMotion();
-                } else {
-                    setStatusFeedback("Motion Permission Denied");
-                    setTimeout(() => setStatusFeedback(null), 3500);
+                if (response !== "granted") {
+                    setMotionState("unavailable");
+                    return;
                 }
-            } catch (err) {
-                console.warn("DeviceOrientation permission error:", err);
-                setStatusFeedback("Error: Please open via HTTPS");
-                setTimeout(() => setStatusFeedback(null), 3500);
+            } catch {
+                setMotionState("unavailable");
+                return;
             }
-        } else {
-            // Android, Chrome, or un-gated environment
-            enableMotion();
         }
-    }, [enableMotion, disableMotion]);
 
-    // Cleanup orientation listener on unmount
-    useEffect(() => {
-        return () => {
-            window.removeEventListener("deviceorientation", handleOrientation, true);
-        };
-    }, [handleOrientation]);
+        startOrientationProbe("unavailable");
+    }, [platform, isReducedMotion, startOrientationProbe]);
 
     // Setup Matter.js Engine & RAF loop
     useEffect(() => {
@@ -436,7 +440,7 @@ export default function FooterPlayground({ onShakeReady }: FooterPlaygroundProps
 
             // Smooth gravity interpolation: lerps towards tilt target or default {x:0, y:1.0}
             const activeEngine = engineRef.current;
-            const smoothing = isMotionActiveRef.current ? 0.12 : 0.08;
+            const smoothing = 0.08;
             const targetX = isMotionActiveRef.current ? targetGravityRef.current.x : 0;
             const targetY = isMotionActiveRef.current ? targetGravityRef.current.y : 1.0;
 
@@ -508,22 +512,6 @@ export default function FooterPlayground({ onShakeReady }: FooterPlaygroundProps
 
     // Pointer Drag & Throw Handlers
     const handlePointerDown = (e: React.PointerEvent) => {
-        // Auto-request iOS permission on first touch interaction if not yet active
-        if (!isMotionActiveRef.current && typeof window !== "undefined" && "DeviceOrientationEvent" in window) {
-            const doe = window.DeviceOrientationEvent as unknown as {
-                requestPermission?: () => Promise<"granted" | "denied">;
-            };
-            if (typeof doe.requestPermission === "function") {
-                doe.requestPermission()
-                    .then((response) => {
-                        if (response === "granted") {
-                            enableMotion();
-                        }
-                    })
-                    .catch(() => {});
-            }
-        }
-
         const container = containerRef.current;
         const engine = engineRef.current;
         if (!container || !engine) return;
@@ -652,33 +640,15 @@ export default function FooterPlayground({ onShakeReady }: FooterPlaygroundProps
 
     return (
         <div className="w-full flex flex-col items-center">
-            {/* Show "Try tilting your phone." only on mobile & tablet */}
-            {isMobileOrTablet && (
-                <div className="mb-3.5 flex lg:hidden items-center justify-center z-20">
+            {/* Subtle fallback only on Android when orientation events weren't received automatically */}
+            {platform === "android" && motionState === "fallback" && (
+                <div className="mb-1.5 flex items-center justify-center z-20">
                     <button
                         type="button"
-                        onClick={toggleMotion}
-                        aria-label="Try tilting your phone"
-                        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono font-medium transition-all duration-300 select-none active:scale-95 cursor-pointer shadow-xs ${
-                            statusFeedback
-                                ? "bg-amber-50 text-amber-900 border border-amber-300"
-                                : isMotionActive
-                                ? "bg-[#1A1A1A] text-white shadow-md ring-2 ring-emerald-400/40"
-                                : "bg-white/95 hover:bg-white text-[#444] hover:text-[#1A1A1A] border border-black/15 shadow-xs"
-                        }`}
+                        onClick={handleEnableMotion}
+                        className="text-[12px] leading-none text-[#666] underline underline-offset-4 decoration-[#D0D0D0] hover:text-[#1A1A1A] hover:decoration-[#1A1A1A] active:opacity-70 transition-colors duration-200 cursor-pointer py-1 px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#168BEB] focus-visible:rounded-sm"
                     >
-                        <span
-                            className={`w-1.5 h-1.5 rounded-full transition-colors duration-300 ${
-                                statusFeedback
-                                    ? "bg-amber-500"
-                                    : isMotionActive
-                                    ? "bg-emerald-400"
-                                    : "bg-[#888]"
-                            }`}
-                        />
-                        <span>
-                            {statusFeedback || "Try tilting your phone."}
-                        </span>
+                        Enable motion interaction
                     </button>
                 </div>
             )}
