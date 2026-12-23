@@ -1,16 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import crypto from 'crypto';
-
-function isAllowedRedirectUri(candidate: string): boolean {
-  const configured = process.env.SPOTIFY_REDIRECT_URI;
-  const allowlist = new Set<string>([
-    'http://127.0.0.1:5173/callback',
-    'http://localhost:5173/callback',
-    'https://alwinvarghese.com/callback',
-  ]);
-  if (configured) allowlist.add(configured);
-  return allowlist.has(candidate);
-}
+import { getRedirectUri, isAllowedRedirectUri } from './spotify-client.js';
 
 export default function handler(req: VercelRequest, res: VercelResponse) {
   const clientId = process.env.SPOTIFY_CLIENT_ID;
@@ -20,9 +10,10 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
 
   const queryRedirect = typeof req.query.redirect_uri === 'string' ? req.query.redirect_uri : null;
   if (queryRedirect && !isAllowedRedirectUri(queryRedirect)) {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     return res.status(400).send('Invalid redirect_uri parameter.');
   }
-  const redirectUri = queryRedirect || process.env.SPOTIFY_REDIRECT_URI || 'http://127.0.0.1:5173/callback';
+  const redirectUri = getRedirectUri(queryRedirect || undefined, req.headers.host);
   const state = crypto.randomBytes(16).toString('hex');
   const scopes = [
     'user-read-currently-playing',

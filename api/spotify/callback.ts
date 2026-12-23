@@ -1,5 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { exchangeCodeForTokens } from './spotify-client';
+import {
+  exchangeCodeForTokens,
+  getRedirectUri,
+  isAllowedRedirectUri,
+} from './spotify-client.js';
 
 function escapeHtml(value: string): string {
   return value
@@ -17,17 +21,6 @@ function getCookie(cookieHeader: string | undefined, name: string): string | nul
     if (key === name) return decodeURIComponent(rest.join('='));
   }
   return null;
-}
-
-function isAllowedRedirectUri(candidate: string): boolean {
-  const configured = process.env.SPOTIFY_REDIRECT_URI;
-  const allowlist = new Set<string>([
-    'http://127.0.0.1:5173/callback',
-    'http://localhost:5173/callback',
-    'https://alwinvarghese.com/callback',
-  ]);
-  if (configured) allowlist.add(configured);
-  return allowlist.has(candidate);
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -54,7 +47,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     return res.status(400).send('Invalid redirect_uri parameter.');
   }
-  const redirectUri = queryRedirect || process.env.SPOTIFY_REDIRECT_URI || 'http://127.0.0.1:5173/callback';
+  const redirectUri = getRedirectUri(queryRedirect || undefined, req.headers.host);
+  const isSecure = redirectUri.startsWith('https://');
+  res.setHeader(
+    'Set-Cookie',
+    `spotify_auth_state=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${isSecure ? '; Secure' : ''}`
+  );
 
   try {
     const tokenData = await exchangeCodeForTokens(code, redirectUri);
@@ -210,8 +208,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     <div class="steps">
       <strong>Next Steps:</strong><br>
-      1. Paste into <code>.env.local</code> as <code>SPOTIFY_REFRESH_TOKEN=${refreshToken}</code><br>
-      2. In Vercel Project Settings &rarr; Environment Variables, add <code>SPOTIFY_REFRESH_TOKEN</code> with this value.
+      1. In Vercel Project Settings &rarr; Environment Variables, add <code>SPOTIFY_REFRESH_TOKEN</code> with the copied value for Production and redeploy.<br>
+      2. (Local dev only) Paste into <code>.env.local</code> as <code>SPOTIFY_REFRESH_TOKEN=...</code>
     </div>
 
     <div class="links">

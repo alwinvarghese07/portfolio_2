@@ -1,3 +1,3 @@
-import handler from './currently-playing';
+import handler from './currently-playing.js';
 
 export default handler;

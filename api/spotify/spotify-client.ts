@@ -1,18 +1,48 @@
-import type { SpotifyTrackData, SpotifyTokenResponse } from './types';
+import type { SpotifyTrackData, SpotifyTokenResponse } from './types.js';
 
 const TOKEN_ENDPOINT = 'https://accounts.spotify.com/api/token';
 const CURRENTLY_PLAYING_ENDPOINT = 'https://api.spotify.com/v1/me/player/currently-playing';
 const RECENTLY_PLAYED_ENDPOINT = 'https://api.spotify.com/v1/me/player/recently-played?limit=1';
 
+export const PRODUCTION_REDIRECT_URI = 'https://alwinvarghese.com/api/spotify/callback';
+export const LOCAL_REDIRECT_URI = 'http://127.0.0.1:5173/callback';
+
+export function isAllowedRedirectUri(candidate: string): boolean {
+  const configured = process.env.SPOTIFY_REDIRECT_URI;
+  const allowlist = new Set<string>([
+    PRODUCTION_REDIRECT_URI,
+    'https://alwinvarghese.com/callback',
+    LOCAL_REDIRECT_URI,
+    'http://localhost:5173/callback',
+  ]);
+  if (configured) allowlist.add(configured);
+  return allowlist.has(candidate);
+}
+
+export function getRedirectUri(reqUri?: string, hostHeader?: string): string {
+  if (reqUri) return reqUri;
+  if (process.env.SPOTIFY_REDIRECT_URI) return process.env.SPOTIFY_REDIRECT_URI;
+
+  const isLocalHost =
+    hostHeader &&
+    (hostHeader.startsWith('localhost') || hostHeader.startsWith('127.0.0.1'));
+  if (isLocalHost) return LOCAL_REDIRECT_URI;
+
+  if (
+    process.env.VERCEL === '1' ||
+    process.env.VERCEL_ENV === 'production' ||
+    process.env.NODE_ENV === 'production'
+  ) {
+    return PRODUCTION_REDIRECT_URI;
+  }
+
+  return LOCAL_REDIRECT_URI;
+}
+
 export function getBasicAuthHeader(clientId?: string, clientSecret?: string): string {
   const id = clientId || process.env.SPOTIFY_CLIENT_ID || '';
   const secret = clientSecret || process.env.SPOTIFY_CLIENT_SECRET || '';
   return `Basic ${Buffer.from(`${id}:${secret}`).toString('base64')}`;
-}
-
-export function getRedirectUri(reqUri?: string): string {
-  if (reqUri) return reqUri;
-  return process.env.SPOTIFY_REDIRECT_URI || 'http://127.0.0.1:5173/callback';
 }
 
 export async function getAccessTokenFromRefreshToken(
@@ -115,7 +145,15 @@ export async function getCurrentlyPlaying(): Promise<SpotifyTrackData> {
       },
     });
 
-    if (res.status === 204 || res.status > 400) {
+    if (res.status === 401) {
+      return {
+        isPlaying: false,
+        status: 'unauthenticated',
+        message: 'Spotify access token was rejected. Re-authorize via /api/spotify/login.',
+      };
+    }
+
+    if (res.status === 204 || res.status >= 400) {
       // 204 No Content means nothing is currently playing. Fallback to recently played track if available
       return getRecentlyPlayedFallback(tokenResult.accessToken);
     }

@@ -6,6 +6,10 @@ export default function SpotifyCallback() {
   const [searchParams] = useSearchParams();
   const code = searchParams.get('code');
   const error = searchParams.get('error');
+  const state = searchParams.get('state');
+  const isLocalHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
   const initialError = error
     ? `Spotify authorization denied: ${error}`
@@ -31,7 +35,16 @@ export default function SpotifyCallback() {
       ? 'http://127.0.0.1:5173/callback'
       : `${window.location.origin}/callback`;
 
-    fetch(`/api/spotify/callback?code=${encodeURIComponent(code)}&redirect_uri=${encodeURIComponent(redirectUri)}&format=json`)
+    const params = new URLSearchParams({
+      code,
+      redirect_uri: redirectUri,
+      format: 'json',
+    });
+    if (state) {
+      params.set('state', state);
+    }
+
+    fetch(`/api/spotify/callback?${params.toString()}`)
       .then(async (res) => {
         if (!res.ok) {
           const text = await res.text();
@@ -62,7 +75,7 @@ export default function SpotifyCallback() {
         setStatus('error');
         setErrorMessage(err.message || 'Failed to exchange authorization code for refresh token.');
       });
-  }, [code, error]);
+  }, [code, error, state]);
 
   const handleCopy = () => {
     if (refreshToken) {
@@ -133,14 +146,25 @@ export default function SpotifyCallback() {
                 </div>
 
                 <div className="bg-[#FAFAF8] border-l-3 border-[#1DB954] p-3 rounded-r-xl text-xs text-[#555] leading-relaxed mb-6">
-                  <strong>Token saved automatically to <code>.env.local</code>!</strong><br />
-                  For production, remember to also add <code>SPOTIFY_REFRESH_TOKEN</code> to your Vercel Project Environment Variables.
+                  {isLocalHost ? (
+                    <>
+                      <strong>Token saved automatically to <code>.env.local</code>!</strong><br />
+                      For production, also add <code>SPOTIFY_REFRESH_TOKEN</code> to your Vercel Project Environment Variables.
+                    </>
+                  ) : (
+                    <>
+                      <strong>Add this token to Vercel:</strong><br />
+                      Open Vercel Project Settings &rarr; Environment Variables, add <code>SPOTIFY_REFRESH_TOKEN</code> with the copied value for Production, and redeploy.
+                    </>
+                  )}
                 </div>
               </>
             ) : (
               <div className="bg-[#EDFCF3] border border-[#D2F3E0] p-4 rounded-2xl text-xs text-[#1A1A1A] mb-6">
                 <strong>✓ Spotify Live Listening is active and verified!</strong><br />
-                Your refresh token is saved in <code>.env.local</code>.
+                {isLocalHost
+                  ? <>Your refresh token is saved in <code>.env.local</code>.</>
+                  : <>Your production Spotify integration is connected.</>}
               </div>
             )}
 
