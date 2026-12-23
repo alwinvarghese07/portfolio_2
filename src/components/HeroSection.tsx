@@ -48,7 +48,7 @@ export default function HeroSection() {
                     }}
                     className="mt-7 md:mt-8"
                 >
-                    <FuturisticResumeButton href="https://drive.google.com/file/d/1LTOawFMfAUuuE9cm7hXHUFXUBqomrPlc/view?usp=sharing" />
+                    <FuturisticResumeButton href="https://drive.google.com/file/d/1cQckJ-voaIhXJyx2Oa_ZiEJ9JabLYFwp/view?usp=sharing" />
                 </motion.div>
 
             </div>
