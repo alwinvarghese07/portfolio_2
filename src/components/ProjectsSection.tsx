@@ -9,7 +9,7 @@ const PROJECTS = [
     {
         id: "staytransit",
         title: "StayTransit",
-        category: "Product Design - Marketplace & Web / Mobile Apps",
+        category: "Product Design · OTA · Web, Mobile & Dashboards",
         description: "Designing airport services around a traveller’s time. Making airport experiences easier to discover and book across lounges, stays, spas and transit services.",
         mediaUrl: StayTransitVideo,
         isVideo: true,
@@ -17,7 +17,7 @@ const PROJECTS = [
     {
         id: "medaram-jathara",
         title: "Medaram Jathara 2026",
-        category: "Product Design - Guest App & Guest Web",
+        category: "Product Design · Travel & Tourism · Web & Mobile",
         description: "A connected digital experience helping visitors prepare for a large-scale tribal festival and access essential information, services and emergency safety support on the ground.",
         mediaUrl: MedaramBanner,
         isVideo: false,
