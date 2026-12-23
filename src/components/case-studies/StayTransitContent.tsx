@@ -116,9 +116,9 @@ export default function StayTransitContent() {
                     {/* Project Overview Spotlight Card */}
                     <div className="p-6 sm:p-8 rounded-2xl md:rounded-3xl bg-[#FBFBFB] border-0 shadow-none">
                         <div className="md:col-span-4 flex items-center gap-2.5">
-                            <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                            <h2 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
                                 <FigmaHighlight>Project overview</FigmaHighlight>
-                            </h3>
+                            </h2>
                         </div>
                         <div className="md:col-span-8 mt-2">
                             <p className="text-[#3F4856] text-[15px] sm:text-[16px] leading-relaxed">
@@ -160,9 +160,9 @@ export default function StayTransitContent() {
                 <section id="context" className="flex flex-col gap-4 sm:gap-5">
                     {/* Section Header */}
                     <div>
-                        <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
                             <FigmaHighlight>01 / CONTEXT</FigmaHighlight>
-                        </h3>
+                        </p>
                     </div>
 
                     <h2 className="text-xl sm:text-2xl md:text-[26px] font-semibold text-[#171A22] tracking-tight leading-tight">
@@ -179,7 +179,7 @@ export default function StayTransitContent() {
                     {/* 3-column Journey Situations Grid */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 my-4 pt-6 border-t border-black/[0.06]">
                         <div className="flex flex-col">
-                            <span className="text-[11px] font-mono text-[#717680] block mb-2 font-medium">01 — Before departure</span>
+                            <span className="text-[11px] font-mono text-[#717680] block mb-2 font-medium">01 - Before departure</span>
                             <h3 className="text-[16px] font-semibold text-[#171A22] mb-1.5">Early check-in & delays</h3>
                             <p className="text-[13.5px] text-[#596272] leading-relaxed">
                                 Travellers who have cleared security early or face unexpected delays, seeking dedicated workspaces or quiet lounge rest before boarding.
@@ -187,7 +187,7 @@ export default function StayTransitContent() {
                         </div>
 
                         <div className="flex flex-col">
-                            <span className="text-[11px] font-mono text-[#717680] block mb-2 font-medium">02 — After arrival</span>
+                            <span className="text-[11px] font-mono text-[#717680] block mb-2 font-medium">02 - After arrival</span>
                             <h3 className="text-[16px] font-semibold text-[#171A22] mb-1.5">Red-eye recovery</h3>
                             <p className="text-[13.5px] text-[#596272] leading-relaxed">
                                 Long-haul or red-eye arrivals needing immediate recovery, private showers or short-stay rooms before continuing into the city.
@@ -195,7 +195,7 @@ export default function StayTransitContent() {
                         </div>
 
                         <div className="flex flex-col">
-                            <span className="text-[11px] font-mono text-[#717680] block mb-2 font-medium">03 — During transit</span>
+                            <span className="text-[11px] font-mono text-[#717680] block mb-2 font-medium">03 - During transit</span>
                             <h3 className="text-[16px] font-semibold text-[#171A22] mb-1.5">Connection windows</h3>
                             <p className="text-[13.5px] text-[#596272] leading-relaxed">
                                 Transit passengers with defined connection windows who need services strictly matched to their schedule without leaving the terminal zone.
@@ -216,9 +216,9 @@ export default function StayTransitContent() {
                 <section id="the-problem" className="flex flex-col gap-4 sm:gap-5">
                     {/* Section Header */}
                     <div>
-                        <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
                             <FigmaHighlight>02 / THE PROBLEM</FigmaHighlight>
-                        </h3>
+                        </p>
                     </div>
 
                     <h2 className="text-xl sm:text-2xl md:text-[26px] font-semibold text-[#171A22] tracking-tight leading-tight">
@@ -254,9 +254,9 @@ export default function StayTransitContent() {
                 <section id="my-role" className="flex flex-col gap-4 sm:gap-5">
                     {/* Section Header */}
                     <div>
-                        <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
                             <FigmaHighlight>03 / MY ROLE</FigmaHighlight>
-                        </h3>
+                        </p>
                     </div>
 
                     <h2 className="text-xl sm:text-2xl md:text-[26px] font-semibold text-[#171A22] tracking-tight leading-tight">
@@ -338,9 +338,9 @@ export default function StayTransitContent() {
                 <section id="the-core-challenge" className="flex flex-col gap-4 sm:gap-5">
                     {/* Section Header */}
                     <div>
-                        <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
                             <FigmaHighlight>04 / THE CORE CHALLENGE</FigmaHighlight>
-                        </h3>
+                        </p>
                     </div>
 
                     <h2 className="text-xl sm:text-2xl md:text-[26px] font-semibold text-[#171A22] tracking-tight leading-tight">
@@ -348,7 +348,7 @@ export default function StayTransitContent() {
                     </h2>
 
                     <p className="text-[17px] sm:text-[19px] text-[#3F4856] font-normal leading-relaxed max-w-[800px]">
-                        The search input is the pivotal moment of StayTransit. Every downstream decision—from property availability to package eligibility—depends on how travellers define their available time.
+                        The search input is the pivotal moment of StayTransit. Every downstream decision - from property availability to package eligibility - depends on how travellers define their available time.
                     </p>
                     <p className="text-[15px] sm:text-[16px] text-[#596272] leading-relaxed max-w-[800px]">
                         Our primary challenge was identifying an input model that aligned naturally with a traveller’s mental model rather than forcing them into the property’s package structure.
@@ -396,7 +396,7 @@ export default function StayTransitContent() {
                             <div className="md:col-span-9">
                                 <h3 className="text-[15px] sm:text-[16px] font-semibold text-[#171A22] mb-1">Ask for actual check-in and check-out times</h3>
                                 <p className="text-[14px] text-[#3F4856] leading-relaxed">
-                                    Travellers enter the exact times they know—such as landing at 2:00 PM and departing at 6:00 PM. The platform automatically calculates the duration and surfaces properties with packages that comfortably fit within that window.
+                                    Travellers enter the exact times they know - such as landing at 2:00 PM and departing at 6:00 PM. The platform automatically calculates the duration and surfaces properties with packages that comfortably fit within that window.
                                 </p>
                             </div>
                         </div>
@@ -424,9 +424,9 @@ export default function StayTransitContent() {
                     {/* Section Header */}
                     <div className="flex flex-col gap-3">
                         <div>
-                            <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                            <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
                                 <FigmaHighlight>05 / WEB</FigmaHighlight>
-                            </h3>
+                            </p>
                         </div>
 
                         <h2 className="text-xl sm:text-2xl md:text-[26px] font-semibold text-[#171A22] tracking-tight leading-tight">
@@ -442,7 +442,7 @@ export default function StayTransitContent() {
                     <div id="web-search" data-case-study-subitem="true" className="flex flex-col gap-4 sm:gap-5 pt-2">
                         <div>
                             <span className="text-[12px] font-mono font-semibold tracking-wider text-[#245CF5] uppercase">
-                                05.1 — Search & Discovery
+                                05.1 - Search & Discovery
                             </span>
                             <h3 className="text-lg sm:text-xl md:text-[20px] font-semibold text-[#171A22] tracking-tight mt-1">
                                 Making search the central anchor of the experience.
@@ -469,7 +469,7 @@ export default function StayTransitContent() {
                             Filters in the left sidebar address the unique logistics of an airport stay: airside versus landside location (critical for knowing whether security clearance is needed), price range, and key amenities such as private showers or quiet rooms.
                         </p>
                         <p className="text-[15px] sm:text-[16px] text-[#596272] leading-relaxed max-w-[800px]">
-                            Property cards surface high-signal comparative information—imagery, location within terminal, included facilities, available package durations and starting prices—enabling travellers to shortlist options before opening detailed listings.
+                            Property cards surface high-signal comparative information - imagery, location within terminal, included facilities, available package durations and starting prices - enabling travellers to shortlist options before opening detailed listings.
                         </p>
                     </div>
 
@@ -477,7 +477,7 @@ export default function StayTransitContent() {
                     <div id="web-property-details" data-case-study-subitem="true" className="flex flex-col gap-4 sm:gap-5 pt-8 border-t border-black/[0.06]">
                         <div>
                             <span className="text-[12px] font-mono font-semibold tracking-wider text-[#245CF5] uppercase">
-                                05.2 — Property Details
+                                05.2 - Property Details
                             </span>
                             <h3 className="text-lg sm:text-xl md:text-[20px] font-semibold text-[#171A22] tracking-tight mt-1">
                                 Giving travellers clear context to evaluate packages.
@@ -531,7 +531,7 @@ export default function StayTransitContent() {
                     <div id="web-checkout" data-case-study-subitem="true" className="flex flex-col gap-4 sm:gap-5 pt-8 border-t border-black/[0.06]">
                         <div>
                             <span className="text-[12px] font-mono font-semibold tracking-wider text-[#245CF5] uppercase">
-                                05.3 — Checkout & Confirmation
+                                05.3 - Checkout & Confirmation
                             </span>
                             <h3 className="text-lg sm:text-xl md:text-[20px] font-semibold text-[#171A22] tracking-tight mt-1">
                                 Maintaining continuity from package selection to payment.
@@ -591,9 +591,9 @@ export default function StayTransitContent() {
                 <section id="dashboards-admin" className="flex flex-col gap-4 sm:gap-5">
                     {/* Section Header */}
                     <div>
-                        <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
                             <FigmaHighlight>06 / DASHBOARDS & ADMIN</FigmaHighlight>
-                        </h3>
+                        </p>
                     </div>
 
                     <h2 className="text-xl sm:text-2xl md:text-[26px] font-semibold text-[#171A22] tracking-tight leading-tight">
@@ -678,9 +678,9 @@ export default function StayTransitContent() {
                 <section id="platform" className="flex flex-col gap-4 sm:gap-5">
                     {/* Section Header */}
                     <div>
-                        <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
                             <FigmaHighlight>07 / PLATFORM</FigmaHighlight>
-                        </h3>
+                        </p>
                     </div>
 
                     <h2 className="text-xl sm:text-2xl md:text-[26px] font-semibold text-[#171A22] tracking-tight leading-tight">
@@ -691,7 +691,7 @@ export default function StayTransitContent() {
                         Airport travellers rely heavily on mobile devices while navigating terminals under time pressure. To provide a dependable experience on the move, I extended StayTransit into native iOS and Android applications.
                     </p>
                     <p className="text-[15px] sm:text-[16px] text-[#596272] leading-relaxed max-w-[800px]">
-                        The mobile product translates the same core booking journey—time-based search, property discovery, package evaluation and reservation checkout—into touch-first patterns optimized for handheld use. Compact date and time sheets make setting flight windows effortless, while listing cards prioritize immediate visual cues like airside/landside tags, walking distance indicators, and clear starting rates.
+                        The mobile product translates the same core booking journey - time-based search, property discovery, package evaluation and reservation checkout - into touch-first patterns optimized for handheld use. Compact date and time sheets make setting flight windows effortless, while listing cards prioritize immediate visual cues like airside/landside tags, walking distance indicators, and clear starting rates.
                     </p>
                     <p className="text-[15px] sm:text-[16px] text-[#596272] leading-relaxed max-w-[800px]">
                         Because the product started without an existing design system, I developed a foundational library of reusable UI components and typographic scales. Establishing consistent button hierarchies, form inputs, status tags and card containers across web and mobile allowed engineering to ship new screens efficiently while maintaining visual and functional coherence throughout the entire ecosystem.
@@ -800,9 +800,9 @@ export default function StayTransitContent() {
                     {/* Top Area: Label, Heading left, Intro right */}
                     <div className="flex flex-col gap-3">
                         <div>
-                            <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                            <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
                                 <FigmaHighlight>08 / REFLECTION</FigmaHighlight>
-                            </h3>
+                            </p>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-start pt-1">

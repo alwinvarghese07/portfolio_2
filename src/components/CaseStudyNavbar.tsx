@@ -1,17 +1,24 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { liquidGlass } from "../lib/liquid-glass";
+import MobileNavSheet, { MobileNavTrigger, openNavSheet } from "./MobileNavSheet";
+
+const easeInOutCubic = (t: number): number => {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
 
 interface CaseStudyNavbarContentProps {
     title: string;
+    onOpenMobileMenu: () => void;
+    onContactClick: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
-function CaseStudyNavbarContent({ title }: CaseStudyNavbarContentProps) {
+function CaseStudyNavbarContent({ title, onOpenMobileMenu, onContactClick }: CaseStudyNavbarContentProps) {
     const navigate = useNavigate();
 
     return (
-        <div className="flex items-center justify-between w-full min-h-[56px] sm:min-h-[60px]">
+        <div className="flex items-center justify-between w-full min-h-[56px] sm:min-h-[60px] gap-3">
             {/* ── Left: Back Button (bigger icon + text, perfectly centre aligned) + Case Study Name ── */}
             <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                 <button
@@ -37,13 +44,13 @@ function CaseStudyNavbarContent({ title }: CaseStudyNavbarContentProps) {
 
                 <span className="text-black/25 text-sm font-light select-none" aria-hidden="true">/</span>
 
-                <span className="type-nav text-[14px] sm:text-[15px] font-medium text-[#1A1A1A] truncate max-w-[130px] xs:max-w-[180px] sm:max-w-[280px] md:max-w-[360px]">
+                <span className="type-nav text-[14px] sm:text-[15px] font-medium text-[#1A1A1A] truncate sm:max-w-[240px] md:max-w-[340px]">
                     {title}
                 </span>
             </div>
 
-            {/* ── Right: Clean Text Navigation (Home · Works · About) with Works selected ── */}
-            <div className="flex items-center gap-5 sm:gap-8 shrink-0">
+            {/* ── Right: Inline Text Navigation (Tablet & Desktop sm+) ── */}
+            <div className="hidden sm:flex items-center gap-5 md:gap-8 shrink-0">
                 <Link
                     to="/#home"
                     className="type-nav text-[15px] sm:text-[16px] transition-colors duration-200 cursor-pointer text-[#666666] !font-normal hover:text-[#1A1A1A]"
@@ -62,7 +69,17 @@ function CaseStudyNavbarContent({ title }: CaseStudyNavbarContentProps) {
                 >
                     About
                 </Link>
+                <a
+                    href="#contact"
+                    onClick={onContactClick}
+                    className="type-nav text-[15px] sm:text-[16px] transition-colors duration-200 cursor-pointer text-[#666666] !font-normal hover:text-[#1A1A1A]"
+                >
+                    Contact
+                </a>
             </div>
+
+            {/* ── Right: Mobile Menu Button (opens bottom sheet < 640px) ── */}
+            <MobileNavTrigger onClick={onOpenMobileMenu} />
         </div>
     );
 }
@@ -70,10 +87,12 @@ function CaseStudyNavbarContent({ title }: CaseStudyNavbarContentProps) {
 // ── Floating Liquid Glass Navbar Component (Mounted on scroll) ──
 interface FloatingCaseStudyNavbarProps {
     title: string;
+    onOpenMobileMenu: () => void;
+    onContactClick: (e: React.MouseEvent<HTMLAnchorElement>) => void;
     isReducedMotion: boolean;
 }
 
-function FloatingCaseStudyNavbar({ title, isReducedMotion }: FloatingCaseStudyNavbarProps) {
+function FloatingCaseStudyNavbar({ title, onOpenMobileMenu, onContactClick, isReducedMotion }: FloatingCaseStudyNavbarProps) {
     const navRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -126,7 +145,11 @@ function FloatingCaseStudyNavbar({ title, isReducedMotion }: FloatingCaseStudyNa
 
             {/* ── Navbar Content ── */}
             <div className="relative z-10 w-full">
-                <CaseStudyNavbarContent title={title} />
+                <CaseStudyNavbarContent
+                    title={title}
+                    onOpenMobileMenu={onOpenMobileMenu}
+                    onContactClick={onContactClick}
+                />
             </div>
         </motion.div>
     );
@@ -139,6 +162,48 @@ interface CaseStudyNavbarProps {
 export default function CaseStudyNavbar({ title }: CaseStudyNavbarProps) {
     const [isFloating, setIsFloating] = useState(false);
     const originalNavbarRef = useRef<HTMLDivElement>(null);
+    const mobileSheetRef = useRef<HTMLDialogElement | null>(null);
+
+    const scrollToFooter = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
+        e.preventDefault();
+        const isReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const lenis = (window as unknown as {
+            lenis?: {
+                scroll: number;
+                scrollTo: (
+                    target: number | HTMLElement,
+                    options?: {
+                        offset?: number;
+                        duration?: number;
+                        easing?: (t: number) => number;
+                        immediate?: boolean;
+                        force?: boolean;
+                    }
+                ) => void;
+            };
+        }).lenis;
+
+        const footer = document.getElementById("contact") || document.querySelector("footer");
+        if (!footer) return;
+
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        const currentScroll = window.scrollY || (lenis ? lenis.scroll : 0);
+        const targetY = Math.min(maxScroll, Math.max(0, currentScroll + footer.getBoundingClientRect().top - 80));
+        const distance = Math.abs(targetY - currentScroll);
+        const duration = isReducedMotion ? 0 : distance < 700 ? 0.8 : Math.min(1.4, 0.8 + ((distance - 700) / 2300) * 0.6);
+
+        if (lenis && typeof lenis.scrollTo === "function") {
+            lenis.scrollTo(targetY, {
+                offset: 0,
+                duration,
+                easing: easeInOutCubic,
+                immediate: isReducedMotion,
+                force: true,
+            });
+        } else {
+            window.scrollTo({ top: targetY, behavior: isReducedMotion ? "auto" : "smooth" });
+        }
+    }, []);
 
     // Synchronize floating navbar trigger with scroll position
     useEffect(() => {
@@ -180,6 +245,7 @@ export default function CaseStudyNavbar({ title }: CaseStudyNavbarProps) {
     }, []);
 
     const isReducedMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const handleOpenMobileMenu = () => openNavSheet(mobileSheetRef.current);
 
     return (
         <>
@@ -194,7 +260,11 @@ export default function CaseStudyNavbar({ title }: CaseStudyNavbarProps) {
                     transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                     className="w-full pt-6 md:pt-8"
                 >
-                    <CaseStudyNavbarContent title={title} />
+                    <CaseStudyNavbarContent
+                        title={title}
+                        onOpenMobileMenu={handleOpenMobileMenu}
+                        onContactClick={scrollToFooter}
+                    />
                 </motion.nav>
             </div>
 
@@ -203,10 +273,19 @@ export default function CaseStudyNavbar({ title }: CaseStudyNavbarProps) {
                 {isFloating && (
                     <FloatingCaseStudyNavbar
                         title={title}
+                        onOpenMobileMenu={handleOpenMobileMenu}
+                        onContactClick={scrollToFooter}
                         isReducedMotion={!!isReducedMotion}
                     />
                 )}
             </AnimatePresence>
+
+            {/* ── 3. Mobile Navigation Bottom Sheet (< 640px) ── */}
+            <MobileNavSheet
+                dialogRef={mobileSheetRef}
+                activeSection="works"
+                onSelectContact={scrollToFooter}
+            />
         </>
     );
 }

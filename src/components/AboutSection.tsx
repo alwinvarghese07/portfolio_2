@@ -8,7 +8,7 @@ const YTCard = lazy(() => import("./YoutubeCard"));
 
 const BIO_PARAGRAPHS = [
     "I'm Alwin Varghese Saji, a UI/UX designer from India and a Computer Science undergrad, focused on designing clear, practical digital experiences.",
-    "I've previously interned at Malayala Manorama, one of India's largest media organizations, and I'm currently working at ITProfound, where I design end-to-end experiences for travel and hospitality products.",
+    "I've previously interned at Malayala Manorama, one of India's largest media organizations, and worked at ITProfound, where I designed end-to-end experiences for travel and hospitality products.",
     "Alongside design, I produce electronic music under the name Alweece. Music has been a constant for me and gives me a different creative outlet outside of screens and interfaces.",
     "When I'm not working, you'll probably find me producing music, watching football, F1, WWE, cricket or tweaking my Spotify playlists.",
 ];

@@ -68,10 +68,10 @@ function notify() {
   }
 }
 
-function setState(updater: (prev: SpotifyStoreState) => SpotifyStoreState) {
+function setState(updater: (prev: SpotifyStoreState) => SpotifyStoreState, persist = true) {
   state = updater(state);
-  // Persist latest active track to session storage for seamless hydration
-  if (typeof window !== 'undefined' && window.sessionStorage && state.track) {
+  // Persist latest active track to session storage for seamless hydration (skip on 1s progress ticks)
+  if (persist && typeof window !== 'undefined' && window.sessionStorage && state.track) {
     try {
       window.sessionStorage.setItem(
         SESSION_CACHE_KEY,
@@ -126,13 +126,17 @@ function startPolling() {
 function startProgressTimer() {
   if (progressTimer) clearInterval(progressTimer);
   progressTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
     if (!state.track?.isPlaying || !state.track.durationMs) return;
     const dur = state.track.durationMs;
     const next = state.currentProgress + 1000;
-    setState((prev) => ({
-      ...prev,
-      currentProgress: next > dur ? dur : next,
-    }));
+    setState(
+      (prev) => ({
+        ...prev,
+        currentProgress: next > dur ? dur : next,
+      }),
+      false
+    );
   }, 1000);
 }
 

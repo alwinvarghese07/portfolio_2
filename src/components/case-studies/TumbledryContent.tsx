@@ -40,32 +40,39 @@ export default function TumbledryContent() {
 
             <EditorialDivider />
 
-            {/* ── 2. UNDERSTANDING THE CURRENT EXPERIENCE ── */}
+            {/* ── 01 / CONTEXT ── */}
             <Reveal>
-                <div className="flex flex-col md:flex-row items-start bg-[#FBFBFB] p-7 sm:p-10 md:p-12 rounded-3xl md:rounded-4xl gap-6 md:gap-10 border-0 shadow-none">
-                    <h2 className="text-2xl sm:text-3xl md:text-[34px] font-semibold text-[#171A22] tracking-tight leading-tight shrink-0 md:max-w-[280px]">
-                        The Current Experience
-                    </h2>
-                    <div className="flex flex-col gap-4 text-[15px] sm:text-[16px] text-[#596272] leading-relaxed">
-                        <p>
-                            Tumbledry provides a mobile app that allows users to schedule laundry pickups and deliveries. However, reviewing the product revealed several gaps in the overall experience - from booking and pricing visibility to order clarity and payment expectations.
-                        </p>
-                        <p>
-                            In the current flow, selecting a service leads directly to choosing a pickup slot, and tapping 'Schedule Pickup' immediately confirms the order without a review step. Users are not prompted to specify garment details, pricing is hidden within the navigation menu, and payment expectations are not communicated during booking. Together, these issues create a lack of transparency in the service journey.
+                <section id="context" className="flex flex-col gap-6">
+                    <div>
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                            <FigmaHighlight>01 / CONTEXT</FigmaHighlight>
                         </p>
                     </div>
-                </div>
+                    <div className="flex flex-col md:flex-row items-start bg-[#FBFBFB] p-7 sm:p-10 md:p-12 rounded-3xl md:rounded-4xl gap-6 md:gap-10 border-0 shadow-none">
+                        <h2 className="text-2xl sm:text-3xl md:text-[34px] font-semibold text-[#171A22] tracking-tight leading-tight shrink-0 md:max-w-[280px]">
+                            The Current Experience
+                        </h2>
+                        <div className="flex flex-col gap-4 text-[15px] sm:text-[16px] text-[#596272] leading-relaxed">
+                            <p>
+                                Tumbledry provides a mobile app that allows users to schedule laundry pickups and deliveries. However, reviewing the product revealed several gaps in the overall experience - from booking and pricing visibility to order clarity and payment expectations.
+                            </p>
+                            <p>
+                                In the current flow, selecting a service leads directly to choosing a pickup slot, and tapping 'Schedule Pickup' immediately confirms the order without a review step. Users are not prompted to specify garment details, pricing is hidden within the navigation menu, and payment expectations are not communicated during booking. Together, these issues create a lack of transparency in the service journey.
+                            </p>
+                        </div>
+                    </div>
+                </section>
             </Reveal>
 
             <EditorialDivider />
 
-            {/* ── 3. RESEARCH ── */}
+            {/* ── 02 / RESEARCH ── */}
             <Reveal>
-                <div className="flex flex-col gap-6 sm:gap-8">
+                <section id="research" className="flex flex-col gap-6 sm:gap-8">
                     <div>
-                        <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
-                            <FigmaHighlight>01 / RESEARCH</FigmaHighlight>
-                        </h3>
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                            <FigmaHighlight>02 / RESEARCH</FigmaHighlight>
+                        </p>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-start">
                         <div className="flex flex-col gap-4">
@@ -96,57 +103,57 @@ export default function TumbledryContent() {
                             <img src={td_1} alt="Tumbledry mobile app audit screen 2" loading="lazy" className="rounded-2xl w-full h-full object-contain" />
                         </div>
                     </div>
-                </div>
+                </section>
             </Reveal>
 
             <EditorialDivider />
 
-            {/* ── 4. KEY INSIGHTS ── */}
+            {/* ── 03 / INSIGHTS ── */}
             <Reveal>
-                <div className="flex flex-col gap-6">
+                <section id="insights" className="flex flex-col gap-6">
                     <div>
-                        <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
-                            <FigmaHighlight>02 / INSIGHTS</FigmaHighlight>
-                        </h3>
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                            <FigmaHighlight>03 / INSIGHTS</FigmaHighlight>
+                        </p>
                     </div>
                     <h2 className="text-2xl sm:text-3xl md:text-[34px] font-semibold text-[#171A22] tracking-tight leading-tight">
                         Key Insights
                     </h2>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 pt-4 border-t border-black/[0.06]">
                         <div className="flex flex-col">
-                            <span className="text-[11px] font-mono text-[#717680] block mb-2 font-medium">01 — Price Clarity</span>
+                            <span className="text-[11px] font-mono text-[#717680] block mb-2 font-medium">01 - Price Clarity</span>
                             <h3 className="text-[16px] font-semibold text-[#171A22] mb-1.5">Upfront cost transparency</h3>
                             <p className="text-[13.5px] sm:text-[14px] text-[#596272] leading-relaxed">
                                 Users need to understand the expected cost before scheduling a pickup. Hidden or deferred pricing creates hesitation during the booking decision.
                             </p>
                         </div>
                         <div className="flex flex-col">
-                            <span className="text-[11px] font-mono text-[#717680] block mb-2 font-medium">02 — Service Details</span>
+                            <span className="text-[11px] font-mono text-[#717680] block mb-2 font-medium">02 - Service Details</span>
                             <h3 className="text-[16px] font-semibold text-[#171A22] mb-1.5">Item specification</h3>
                             <p className="text-[13.5px] sm:text-[14px] text-[#596272] leading-relaxed">
                                 Capturing garment type and approximate load details upfront ensures users know what service tiers and treatments are being applied.
                             </p>
                         </div>
                         <div className="flex flex-col">
-                            <span className="text-[11px] font-mono text-[#717680] block mb-2 font-medium">03 — Order Review</span>
+                            <span className="text-[11px] font-mono text-[#717680] block mb-2 font-medium">03 - Order Review</span>
                             <h3 className="text-[16px] font-semibold text-[#171A22] mb-1.5">Confirmation step</h3>
                             <p className="text-[13.5px] sm:text-[14px] text-[#596272] leading-relaxed">
                                 Adding a dedicated summary step before scheduling prevents accidental requests and lets users verify pickup windows and estimated charges.
                             </p>
                         </div>
                     </div>
-                </div>
+                </section>
             </Reveal>
 
             <EditorialDivider />
 
-            {/* ── 5. LOW FIDELITY EXPLORATION ── */}
+            {/* ── 04 / IDEATION ── */}
             <Reveal>
-                <div className="flex flex-col gap-6 sm:gap-8">
+                <section id="ideation" className="flex flex-col gap-6 sm:gap-8">
                     <div>
-                        <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
-                            <FigmaHighlight>03 / IDEATION</FigmaHighlight>
-                        </h3>
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                            <FigmaHighlight>04 / IDEATION</FigmaHighlight>
+                        </p>
                     </div>
                     <div className="flex flex-col gap-3">
                         <h2 className="text-2xl sm:text-3xl md:text-[34px] font-semibold text-[#171A22] tracking-tight leading-tight">
@@ -170,18 +177,18 @@ export default function TumbledryContent() {
                             <img src={lowFidelity} alt="Sketches" loading="lazy" className="w-full h-auto rounded-2xl md:rounded-3xl object-cover" />
                         </div>
                     </div>
-                </div>
+                </section>
             </Reveal>
 
             <EditorialDivider />
 
-            {/* ── 6. DESIGN SOLUTION & HIGH FIDELITY ── */}
+            {/* ── 05 / DESIGN SOLUTION ── */}
             <Reveal>
-                <div className="flex flex-col gap-6 sm:gap-8">
+                <section id="design-solution" className="flex flex-col gap-6 sm:gap-8">
                     <div>
-                        <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
-                            <FigmaHighlight>04 / DESIGN SOLUTION</FigmaHighlight>
-                        </h3>
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                            <FigmaHighlight>05 / DESIGN SOLUTION</FigmaHighlight>
+                        </p>
                     </div>
                     <div className="flex flex-col gap-4">
                         <h2 className="text-2xl sm:text-3xl md:text-[34px] font-semibold text-[#171A22] tracking-tight leading-tight">
@@ -197,18 +204,18 @@ export default function TumbledryContent() {
                         </div>
                     </div>
                     <img src={hifi} alt="High Fidelity Screens" loading="lazy" className="w-full h-auto rounded-3xl md:rounded-4xl mt-2" />
-                </div>
+                </section>
             </Reveal>
 
             <EditorialDivider />
 
-            {/* ── 7. EMPTY STATES ── */}
+            {/* ── 06 / EMPTY STATES ── */}
             <Reveal>
-                <div className="flex flex-col gap-6 sm:gap-8">
+                <section id="empty-states" className="flex flex-col gap-6 sm:gap-8">
                     <div>
-                        <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
-                            <FigmaHighlight>05 / EMPTY STATES</FigmaHighlight>
-                        </h3>
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                            <FigmaHighlight>06 / EMPTY STATES</FigmaHighlight>
+                        </p>
                     </div>
                     <div className="flex flex-col gap-3">
                         <h2 className="text-2xl sm:text-3xl md:text-[34px] font-semibold text-[#171A22] tracking-tight leading-tight">
@@ -237,18 +244,18 @@ export default function TumbledryContent() {
                             />
                         </div>
                     </div>
-                </div>
+                </section>
             </Reveal>
 
             <EditorialDivider />
 
-            {/* ── 8. EXPERIENCE MOMENTS ── */}
-            <div className="flex flex-col gap-8 md:gap-10">
+            {/* ── 07 / EXPERIENCE MOMENTS ── */}
+            <section id="experience-moments" className="flex flex-col gap-8 md:gap-10">
                 <Reveal>
                     <div>
-                        <h3 className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
-                            <FigmaHighlight>06 / EXPERIENCE MOMENTS</FigmaHighlight>
-                        </h3>
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                            <FigmaHighlight>07 / EXPERIENCE MOMENTS</FigmaHighlight>
+                        </p>
                     </div>
                 </Reveal>
 
@@ -256,7 +263,7 @@ export default function TumbledryContent() {
                 <Reveal>
                     <div className="flex flex-col md:flex-row items-stretch gap-6 md:gap-8 group">
                         <div className="md:w-5/12 flex flex-col justify-center gap-4 p-7 sm:p-9 md:p-10 bg-[#FBFBFB] rounded-3xl md:rounded-4xl border-0 shadow-none">
-                            <h3 className="text-2xl sm:text-3xl font-semibold text-[#171A22] tracking-tight">Booking Experience</h3>
+                            <h2 className="text-2xl sm:text-3xl font-semibold text-[#171A22] tracking-tight">Booking Experience</h2>
                             <p className="text-[15px] sm:text-[16px] text-[#596272] leading-relaxed">
                                 A clearer booking flow that gives users visibility into pricing and order details before scheduling a pickup.
                             </p>
@@ -276,7 +283,7 @@ export default function TumbledryContent() {
                 <Reveal>
                     <div className="flex flex-col md:flex-row-reverse items-stretch gap-6 md:gap-8 group">
                         <div className="md:w-5/12 flex flex-col justify-center gap-4 p-7 sm:p-9 md:p-10 bg-[#FBFBFB] rounded-3xl md:rounded-4xl border-0 shadow-none">
-                            <h3 className="text-2xl sm:text-3xl font-semibold text-[#171A22] tracking-tight">Live Tracking</h3>
+                            <h2 className="text-2xl sm:text-3xl font-semibold text-[#171A22] tracking-tight">Live Tracking</h2>
                             <p className="text-[15px] sm:text-[16px] text-[#596272] leading-relaxed">
                                 A simple tracking experience that keeps users informed about the progress of their laundry order.
                             </p>
@@ -297,7 +304,7 @@ export default function TumbledryContent() {
                 <Reveal>
                     <div className="flex flex-col md:flex-row items-stretch gap-6 md:gap-8 group">
                         <div className="md:w-5/12 flex flex-col justify-center gap-4 p-7 sm:p-9 md:p-10 bg-[#FBFBFB] rounded-3xl md:rounded-4xl border-0 shadow-none">
-                            <h3 className="text-2xl sm:text-3xl font-semibold text-[#171A22] tracking-tight">Notifications</h3>
+                            <h2 className="text-2xl sm:text-3xl font-semibold text-[#171A22] tracking-tight">Notifications</h2>
                             <p className="text-[15px] sm:text-[16px] text-[#596272] leading-relaxed">
                                 Timely updates keep users aware of important events without needing to constantly check the app.
                             </p>
@@ -312,23 +319,30 @@ export default function TumbledryContent() {
                         </div>
                     </div>
                 </Reveal>
-            </div>
+            </section>
 
             <EditorialDivider />
 
-            {/* ── 9. OUTCOME / REFLECTION ── */}
+            {/* ── 08 / TAKEAWAY ── */}
             <Reveal>
-                <div className="bg-[#FBFBFB] text-[#171A22] rounded-3xl md:rounded-4xl p-8 sm:p-12 md:p-14 flex flex-col gap-6 border-0 shadow-none">
-                    <h3 className="text-2xl sm:text-3xl md:text-[34px] font-semibold text-[#171A22] tracking-tight leading-tight">Takeaway</h3>
-                    <div className="flex flex-col gap-4 text-[15px] sm:text-[16px] text-[#596272] leading-relaxed">
-                        <p>
-                            Redesigning the Tumbledry experience highlighted how important transparency is in service-based products. When users are booking a service that involves cost and physical pickup, they need clear visibility into what they are scheduling and what it will cost.
-                        </p>
-                        <p>
-                            This project also reinforced the value of structuring complex flows into simple, predictable steps. By surfacing pricing earlier, capturing service details, and introducing a confirmation step, the overall booking experience becomes easier to understand and more trustworthy.
+                <section id="takeaway" className="flex flex-col gap-6">
+                    <div>
+                        <p className="type-metadata font-semibold tracking-wider text-[#777] uppercase">
+                            <FigmaHighlight>08 / TAKEAWAY</FigmaHighlight>
                         </p>
                     </div>
-                </div>
+                    <div className="bg-[#FBFBFB] text-[#171A22] rounded-3xl md:rounded-4xl p-8 sm:p-12 md:p-14 flex flex-col gap-6 border-0 shadow-none">
+                        <h2 className="text-2xl sm:text-3xl md:text-[34px] font-semibold text-[#171A22] tracking-tight leading-tight">Key Takeaway</h2>
+                        <div className="flex flex-col gap-4 text-[15px] sm:text-[16px] text-[#596272] leading-relaxed">
+                            <p>
+                                Redesigning the Tumbledry experience highlighted how important transparency is in service-based products. When users are booking a service that involves cost and physical pickup, they need clear visibility into what they are scheduling and what it will cost.
+                            </p>
+                            <p>
+                                This project also reinforced the value of structuring complex flows into simple, predictable steps. By surfacing pricing earlier, capturing service details, and introducing a confirmation step, the overall booking experience becomes easier to understand and more trustworthy.
+                            </p>
+                        </div>
+                    </div>
+                </section>
             </Reveal>
         </div>
     );

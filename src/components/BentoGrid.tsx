@@ -65,7 +65,8 @@ export default function BentoGrid() {
                         src={profile}
                         alt="Alwin Varghese Saji"
                         className="w-full h-full object-cover hover:grayscale-0 transition-all duration-700"
-                        fetchPriority="high"
+                        loading="lazy"
+                        decoding="async"
                     />
                 </div>
 
@@ -137,6 +138,7 @@ export default function BentoGrid() {
             {/* ── Bottom Block: Spotify Embed (Full Width) ── */}
             <LazyIframe
                 data-cursor="On Loop"
+                title="Spotify playlist - On Loop"
                 src="https://open.spotify.com/embed/playlist/2CcAzDF4uZapVsEA2Xlo1w?utm_source=generator&theme=1"
                 className="w-full relative overflow-hidden rounded-2xl hover:scale-[1.01] transition-transform duration-500 h-[240px]"
                 style={{ minHeight: '240px', height: '240px' }}

@@ -7,27 +7,23 @@ export default function SpotifyCallback() {
   const code = searchParams.get('code');
   const error = searchParams.get('error');
 
-  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
+  const initialError = error
+    ? `Spotify authorization denied: ${error}`
+    : !code
+      ? 'No authorization code provided in the URL.'
+      : '';
+
+  const [status, setStatus] = useState<'loading' | 'success' | 'error'>(
+    initialError ? 'error' : 'loading'
+  );
   const [refreshToken, setRefreshToken] = useState<string>('');
-  const [errorMessage, setErrorMessage] = useState<string>('');
+  const [errorMessage, setErrorMessage] = useState<string>(initialError);
   const [copied, setCopied] = useState(false);
   const hasExchangedRef = useRef(false);
 
   useEffect(() => {
-    if (hasExchangedRef.current) return;
+    if (hasExchangedRef.current || !code || error) return;
     hasExchangedRef.current = true;
-
-    if (error) {
-      setStatus('error');
-      setErrorMessage(`Spotify authorization denied: ${error}`);
-      return;
-    }
-
-    if (!code) {
-      setStatus('error');
-      setErrorMessage('No authorization code provided in the URL.');
-      return;
-    }
 
     // Determine redirectUri matching dashboard configuration
     const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -81,7 +77,7 @@ export default function SpotifyCallback() {
       <div className="w-full max-w-lg bg-[#FAFAFA] rounded-3xl p-8 sm:p-10 border-0 shadow-none">
         <div className="flex items-center gap-3 mb-6">
           <img src={spotifyLogo} alt="Spotify" className="w-8 h-8 object-contain" />
-          <span className="text-[13px] font-semibold text-[#1DB954] bg-[#EDFCF3] border border-[#D2F3E0] px-3 py-1 rounded-full">
+          <span className="text-[13px] font-semibold text-[#15803D] bg-[#EDFCF3] border border-[#D2F3E0] px-3 py-1 rounded-full">
             Spotify Live Listening
           </span>
         </div>
@@ -101,7 +97,7 @@ export default function SpotifyCallback() {
             <div className="flex gap-3">
               <a
                 href="/api/spotify/login"
-                className="px-4 py-2 bg-[#1DB954] text-white text-sm font-medium rounded-xl hover:bg-[#189e47] transition-colors"
+                className="px-4 py-2 bg-[#15803D] text-white text-sm font-medium rounded-xl hover:bg-[#166534] transition-colors"
               >
                 Try Again
               </a>
@@ -130,7 +126,7 @@ export default function SpotifyCallback() {
                   </code>
                   <button
                     onClick={handleCopy}
-                    className="px-4 py-2 bg-[#1DB954] text-white text-xs font-semibold rounded-lg hover:bg-[#189e47] transition-colors cursor-pointer"
+                    className="px-4 py-2 bg-[#15803D] text-white text-xs font-semibold rounded-lg hover:bg-[#166534] transition-colors cursor-pointer"
                   >
                     {copied ? 'Copied to Clipboard! ✓' : 'Copy Refresh Token'}
                   </button>
@@ -158,7 +154,7 @@ export default function SpotifyCallback() {
               <a
                 href="/api/spotify/currently-playing"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="px-4 py-2.5 border border-black/15 text-[#1A1A1A] text-sm font-medium rounded-xl hover:bg-black/5 transition-colors"
               >
                 Test API Endpoint

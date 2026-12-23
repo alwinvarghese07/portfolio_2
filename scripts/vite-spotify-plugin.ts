@@ -226,7 +226,18 @@ export function viteSpotifyPlugin(): Plugin {
                 headers: { Authorization: `Bearer ${access_token}` },
               });
               if (recentRes.ok) {
-                const recentData = (await recentRes.json()) as any;
+                const recentData = (await recentRes.json()) as {
+                  items?: Array<{
+                    track?: {
+                      id?: string;
+                      name?: string;
+                      artists?: Array<{ name: string }>;
+                      album?: { name?: string; images?: Array<{ url?: string }> };
+                      external_urls?: { spotify?: string };
+                      duration_ms?: number;
+                    };
+                  }>;
+                };
                 const track = recentData?.items?.[0]?.track;
                 if (track) {
                   res.statusCode = 200;
@@ -252,7 +263,19 @@ export function viteSpotifyPlugin(): Plugin {
               return;
             }
 
-            const currentData = (await currentRes.json()) as any;
+            const currentData = (await currentRes.json()) as {
+              is_playing?: boolean;
+              progress_ms?: number;
+              timestamp?: number;
+              item?: {
+                id?: string;
+                name?: string;
+                artists?: Array<{ name: string }>;
+                album?: { name?: string; images?: Array<{ url?: string }> };
+                external_urls?: { spotify?: string };
+                duration_ms?: number;
+              };
+            };
             if (!currentData || !currentData.item) {
               res.statusCode = 200;
               res.end(JSON.stringify({ isPlaying: false, status: 'idle' }));

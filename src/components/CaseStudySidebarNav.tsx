@@ -62,13 +62,16 @@ export default function CaseStudySidebarNav({
 
         candidates.forEach((block, idx) => {
             const isSubItem = block.hasAttribute("data-case-study-subitem");
+            const explicitLabel = block.getAttribute("data-sidebar-label");
             const kickerEl =
-                block.querySelector<HTMLElement>(".type-metadata, [class*='font-mono'], span.font-mono") ||
-                block.querySelector<HTMLElement>("h3, h2, span");
-            const rawLabel = kickerEl?.textContent?.trim() || "";
+                explicitLabel
+                    ? null
+                    : block.querySelector<HTMLElement>(".type-metadata, [class*='font-mono'], span.font-mono") ||
+                      block.querySelector<HTMLElement>("h3, h2, span");
+            const rawLabel = explicitLabel || kickerEl?.textContent?.trim() || "";
             if (!rawLabel) return;
 
-            const label = formatSectionLabel(rawLabel);
+            const label = explicitLabel || formatSectionLabel(rawLabel);
             let id = block.id || toSlug(label, idx);
             while (usedIds.has(id)) {
                 id = `${id}-${idx + 1}`;
@@ -189,6 +192,7 @@ export default function CaseStudySidebarNav({
 
         return () => {
             if (rafId !== null) cancelAnimationFrame(rafId);
+            if (clickTimeoutRef.current !== null) clearTimeout(clickTimeoutRef.current);
             window.removeEventListener("scroll", onScroll);
             window.removeEventListener("resize", onScroll);
         };
@@ -198,13 +202,14 @@ export default function CaseStudySidebarNav({
         e.preventDefault();
         setActiveId(item.id);
 
+        const isReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         isClickScrollingRef.current = true;
         if (clickTimeoutRef.current !== null) {
             clearTimeout(clickTimeoutRef.current);
         }
         clickTimeoutRef.current = window.setTimeout(() => {
             isClickScrollingRef.current = false;
-        }, 950);
+        }, isReducedMotion ? 50 : 950);
 
         const lenis = (window as unknown as { lenis?: Lenis | null }).lenis;
         const easeInOutCubic = (t: number) =>
@@ -213,12 +218,13 @@ export default function CaseStudySidebarNav({
         if (lenis) {
             lenis.scrollTo(item.element, {
                 offset: -96,
-                duration: 0.9,
+                duration: isReducedMotion ? 0 : 0.9,
                 easing: easeInOutCubic,
+                immediate: isReducedMotion,
             });
         } else {
             const top = item.element.getBoundingClientRect().top + window.scrollY - 96;
-            window.scrollTo({ top, behavior: "smooth" });
+            window.scrollTo({ top, behavior: isReducedMotion ? "auto" : "smooth" });
         }
     };
 

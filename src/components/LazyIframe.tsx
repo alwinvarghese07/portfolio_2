@@ -13,6 +13,7 @@ export default function LazyIframe({
     className,
     style,
     'data-cursor': dataCursor,
+    title = "Embedded content",
     ...props
 }: LazyIframeProps) {
     const [isIntersecting, setIntersecting] = useState(false);
@@ -39,7 +40,7 @@ export default function LazyIframe({
     return (
         <div ref={iframeRef} className={className} style={style} data-cursor={dataCursor}>
             {isIntersecting ? (
-                <iframe src={src} {...props} style={iframeStyle || { width: '100%', height: '100%' }} />
+                <iframe src={src} title={title} {...props} style={iframeStyle || { width: '100%', height: '100%' }} />
             ) : null}
         </div>
     );

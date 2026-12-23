@@ -34,7 +34,7 @@ const getCaseStudyData = (id: string | undefined) => {
         return {
             title: "Medaram Jathara 2026",
             navTitle: "Medaram Jathara 2026",
-            kicker: "Product Design Case Study — 2026",
+            kicker: "Product Design Case Study - 2026",
             subtitle: "Designing two connected digital experiences to help visitors prepare for a large-scale festival, find essential services and access support during their visit.",
             description: "Medaram Jathara 2026 is a digital experience built around the Sammakka–Saralamma Jathara in Medaram, Telangana across a Guest Web experience and a Guest App.",
             mediaUrl: undefined,
@@ -74,7 +74,12 @@ export default function CaseStudy() {
 
     useEffect(() => {
         window.scrollTo(0, 0);
-    }, [id]);
+        const defaultTitle = "Alwin Varghese Saji - UI/UX Designer";
+        document.title = data ? `${data.title} - Alwin Varghese Saji` : `Not Found - Alwin Varghese Saji`;
+        return () => {
+            document.title = defaultTitle;
+        };
+    }, [id, data]);
 
     if (!data) {
         return (

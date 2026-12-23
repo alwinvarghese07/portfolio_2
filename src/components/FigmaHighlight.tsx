@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 export const FIGMA_SELECTION_FILL = "#B8DDF5";
@@ -103,15 +103,15 @@ function mergeLineRects(rects: DOMRect[]): LineRect[] {
  * FigmaSelectionOverlay — Global dynamic selection manager.
  * Extends the Figma highlight effect across any selected text in the portfolio.
  */
+const emptySubscribe = () => () => {};
+
 export function FigmaSelectionOverlay() {
     const [lines, setLines] = useState<LineRect[] | null>(null);
-    const [mounted, setMounted] = useState(false);
+    const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
     const rafIdRef = useRef<number | null>(null);
     const hasActiveSelectionRef = useRef(false);
 
     useEffect(() => {
-        setMounted(true);
-
         const updateSelection = () => {
             const selection = window.getSelection();
             if (!selection || selection.isCollapsed || selection.rangeCount === 0) {

@@ -1,6 +1,17 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import crypto from 'crypto';
 
+function isAllowedRedirectUri(candidate: string): boolean {
+  const configured = process.env.SPOTIFY_REDIRECT_URI;
+  const allowlist = new Set<string>([
+    'http://127.0.0.1:5173/callback',
+    'http://localhost:5173/callback',
+    'https://alwinvarghese.com/callback',
+  ]);
+  if (configured) allowlist.add(configured);
+  return allowlist.has(candidate);
+}
+
 export default function handler(req: VercelRequest, res: VercelResponse) {
   const clientId = process.env.SPOTIFY_CLIENT_ID;
   if (!clientId) {
@@ -8,6 +19,9 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const queryRedirect = typeof req.query.redirect_uri === 'string' ? req.query.redirect_uri : null;
+  if (queryRedirect && !isAllowedRedirectUri(queryRedirect)) {
+    return res.status(400).send('Invalid redirect_uri parameter.');
+  }
   const redirectUri = queryRedirect || process.env.SPOTIFY_REDIRECT_URI || 'http://127.0.0.1:5173/callback';
   const state = crypto.randomBytes(16).toString('hex');
   const scopes = [
@@ -23,7 +37,10 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   authUrl.searchParams.set('redirect_uri', redirectUri);
   authUrl.searchParams.set('state', state);
 
-  // Set state in a secure cookie or pass through
-  res.setHeader('Set-Cookie', `spotify_auth_state=${state}; Path=/; HttpOnly; SameSite=Lax; Max-Age=3600`);
+  const isSecure = redirectUri.startsWith('https://');
+  res.setHeader(
+    'Set-Cookie',
+    `spotify_auth_state=${state}; Path=/; HttpOnly; SameSite=Lax; Max-Age=3600${isSecure ? '; Secure' : ''}`
+  );
   return res.redirect(authUrl.toString());
 }

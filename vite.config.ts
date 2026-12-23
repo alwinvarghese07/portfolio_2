@@ -15,7 +15,7 @@ export default defineConfig({
     tailwindcss(),
     react(),
     ViteImageOptimizer({
-      exclude: /package_cards|sticky_action_bar|checkout_summary|mobile_/,
+      exclude: /package_cards|sticky_action_bar|checkout_summary|mobile_|\/safety-|\\safety-|^safety-|incident_report_pathway1|missing_person_pathway2/,
     }),
     viteSpotifyPlugin(),
   ],

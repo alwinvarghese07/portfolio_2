@@ -32,21 +32,9 @@ export default function HeroSection() {
                         ease: [0.16, 1, 0.3, 1],
                         delay: 0.3,
                     }}
-                    className="type-body text-[#555] max-w-[580px]"
+                    className="type-body text-[#555] max-w-[660px] text-balance"
                 >
-                    Hi, I'm Alwin. I design products from the first idea to the last pixel, and I cut more than I add.{" "}
-                    Currently shaping products at{" "}
-                    <span className="text-[#1A1A1A] font-medium underline underline-offset-4 decoration-[#D5D0CA]">
-                        ITProfound Inc.
-                    </span>{" "}
-                    Previously at{" "}
-                    <span className="text-[#1A1A1A] font-medium underline underline-offset-4 decoration-[#D5D0CA]">
-                        Malayala Manorama
-                    </span>,{" "}
-                    <span className="text-[#1A1A1A] font-medium underline underline-offset-4 decoration-[#D5D0CA]">
-                        Tillring
-                    </span>
-                    .
+                    Hey, I'm Alwin, a UI/UX designer who enjoys solving problems, exploring ideas and turning them into digital experiences that are simple, intuitive and actually useful.
                 </motion.p>
 
                 {/* ── Futuristic Resume CTA Button ── */}
@@ -60,7 +48,7 @@ export default function HeroSection() {
                     }}
                     className="mt-7 md:mt-8"
                 >
-                    <FuturisticResumeButton href="https://drive.google.com/file/d/1gX57GUhkOfYPaT97oCK1ZxO59zW2WtSi/view?usp=sharing" />
+                    <FuturisticResumeButton href="https://drive.google.com/file/d/1LTOawFMfAUuuE9cm7hXHUFXUBqomrPlc/view?usp=sharing" />
                 </motion.div>
 
             </div>

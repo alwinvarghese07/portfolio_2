@@ -1,18 +1,59 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { exchangeCodeForTokens } from './spotify-client';
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getCookie(cookieHeader: string | undefined, name: string): string | null {
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const [key, ...rest] = part.trim().split('=');
+    if (key === name) return decodeURIComponent(rest.join('='));
+  }
+  return null;
+}
+
+function isAllowedRedirectUri(candidate: string): boolean {
+  const configured = process.env.SPOTIFY_REDIRECT_URI;
+  const allowlist = new Set<string>([
+    'http://127.0.0.1:5173/callback',
+    'http://localhost:5173/callback',
+    'https://alwinvarghese.com/callback',
+  ]);
+  if (configured) allowlist.add(configured);
+  return allowlist.has(candidate);
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { code, error, state } = req.query;
 
   if (error) {
-    return res.status(400).send(`Spotify Authorization Error: ${error}`);
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.status(400).send(`Spotify Authorization Error: ${String(error)}`);
+  }
+
+  const storedState = getCookie(req.headers.cookie, 'spotify_auth_state');
+  if (storedState && (typeof state !== 'string' || state !== storedState)) {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.status(400).send('Invalid OAuth state parameter.');
   }
 
   if (!code || typeof code !== 'string') {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
     return res.status(400).send('Missing authorization code in query parameters.');
   }
 
   const queryRedirect = typeof req.query.redirect_uri === 'string' ? req.query.redirect_uri : null;
+  if (queryRedirect && !isAllowedRedirectUri(queryRedirect)) {
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    return res.status(400).send('Invalid redirect_uri parameter.');
+  }
   const redirectUri = queryRedirect || process.env.SPOTIFY_REDIRECT_URI || 'http://127.0.0.1:5173/callback';
 
   try {
@@ -30,7 +71,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
     }
 
-    const refreshToken = tokenData.refresh_token;
+    const refreshToken = escapeHtml(tokenData.refresh_token);
 
     // Render an elegant editorial success page
     const html = `<!DOCTYPE html>
@@ -174,7 +215,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     </div>
 
     <div class="links">
-      <a href="/api/spotify/currently-playing" target="_blank">Test API Endpoint &rarr;</a>
+      <a href="/api/spotify/currently-playing" target="_blank" rel="noopener noreferrer">Test API Endpoint &rarr;</a>
       <a href="/" class="primary">Return to Portfolio</a>
     </div>
   </div>

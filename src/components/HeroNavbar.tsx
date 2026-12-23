@@ -2,9 +2,10 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { liquidGlass } from "../lib/liquid-glass";
 import SpotifyLiveWidget from "./SpotifyLiveWidget";
+import MobileNavSheet, { MobileNavTrigger, openNavSheet } from "./MobileNavSheet";
 import logoMonogram from "../assets/images/logo_monogram.png";
 
-type SectionId = "home" | "works" | "about";
+type SectionId = "home" | "works" | "about" | "contact";
 
 // Custom ease-in-out cubic easing curve:
 // Starts gently, accelerates gradually, peaks at middle (t=0.5), decelerates smoothly to destination.
@@ -33,9 +34,10 @@ const getDistanceDuration = (distance: number): number => {
 interface NavbarContentProps {
     activeSection: SectionId;
     scrollToSection: (e: React.MouseEvent<HTMLAnchorElement>, id: SectionId) => void;
+    onOpenMobileMenu: () => void;
 }
 
-function NavbarContent({ activeSection, scrollToSection }: NavbarContentProps) {
+function NavbarContent({ activeSection, scrollToSection, onOpenMobileMenu }: NavbarContentProps) {
     return (
         <div className="flex items-center justify-between w-full min-h-[56px] sm:min-h-[60px]">
             {/* ── Left: Permanent Brand Logo & Live Spotify Listening Widget ── */}
@@ -43,8 +45,8 @@ function NavbarContent({ activeSection, scrollToSection }: NavbarContentProps) {
                 <a
                     href="#home"
                     onClick={(e) => scrollToSection(e, "home")}
-                    className="flex items-center group cursor-pointer focus:outline-none"
-                    aria-label="Alwin Varghese Saji — Back to Top"
+                    className="flex items-center group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#168BEB] focus-visible:rounded-md"
+                    aria-label="Alwin Varghese Saji - Back to Top"
                 >
                     <img
                         src={logoMonogram}
@@ -55,8 +57,8 @@ function NavbarContent({ activeSection, scrollToSection }: NavbarContentProps) {
                 <SpotifyLiveWidget />
             </div>
 
-            {/* ── Right: Clean Text Navigation (Home · Works · About) ── */}
-            <div className="flex items-center gap-6 sm:gap-8 shrink-0">
+            {/* ── Right: Inline Text Navigation (Tablet & Desktop sm+) ── */}
+            <div className="hidden sm:flex items-center gap-5 md:gap-8 shrink-0">
                 <a
                     href="#home"
                     onClick={(e) => scrollToSection(e, "home")}
@@ -87,7 +89,20 @@ function NavbarContent({ activeSection, scrollToSection }: NavbarContentProps) {
                 >
                     About
                 </a>
+                <a
+                    href="#contact"
+                    onClick={(e) => scrollToSection(e, "contact")}
+                    className={`type-nav text-[15px] sm:text-[16px] transition-colors duration-200 cursor-pointer ${activeSection === "contact"
+                        ? "text-[#1A1A1A] !font-medium"
+                        : "text-[#666666] !font-normal hover:text-[#1A1A1A]"
+                        }`}
+                >
+                    Contact
+                </a>
             </div>
+
+            {/* ── Right: Mobile Menu Button (opens bottom sheet < 640px) ── */}
+            <MobileNavTrigger onClick={onOpenMobileMenu} />
         </div>
     );
 }
@@ -96,12 +111,14 @@ function NavbarContent({ activeSection, scrollToSection }: NavbarContentProps) {
 interface FloatingLiquidNavbarProps {
     activeSection: SectionId;
     scrollToSection: (e: React.MouseEvent<HTMLAnchorElement>, id: SectionId) => void;
+    onOpenMobileMenu: () => void;
     isReducedMotion: boolean;
 }
 
 function FloatingLiquidNavbar({
     activeSection,
     scrollToSection,
+    onOpenMobileMenu,
     isReducedMotion,
 }: FloatingLiquidNavbarProps) {
     const navRef = useRef<HTMLDivElement>(null);
@@ -156,7 +173,11 @@ function FloatingLiquidNavbar({
 
             {/* ── Navbar Content ── */}
             <div className="relative z-10 w-full">
-                <NavbarContent activeSection={activeSection} scrollToSection={scrollToSection} />
+                <NavbarContent
+                    activeSection={activeSection}
+                    scrollToSection={scrollToSection}
+                    onOpenMobileMenu={onOpenMobileMenu}
+                />
             </div>
         </motion.div>
     );
@@ -166,6 +187,7 @@ export default function HeroNavbar() {
     const [activeSection, setActiveSection] = useState<SectionId>("home");
     const [isFloating, setIsFloating] = useState(false);
     const originalNavbarRef = useRef<HTMLDivElement>(null);
+    const mobileSheetRef = useRef<HTMLDialogElement | null>(null);
     const activeSectionRef = useRef<SectionId>("home");
     const isFloatingRef = useRef(false);
     const scrollRafRef = useRef<number | null>(null);
@@ -189,9 +211,9 @@ export default function HeroNavbar() {
 
             let nextSection: SectionId = "home";
 
-            // Reached near bottom of page (About / Footer)
-            if (windowHeight + scrollY >= docHeight - 70) {
-                nextSection = "about";
+            // Reached near bottom of page (Contact / Footer)
+            if (windowHeight + scrollY >= docHeight - 40) {
+                nextSection = "contact";
             } else {
                 if (!aboutEl) aboutEl = document.getElementById("about");
                 if (!worksEl) worksEl = document.getElementById("works") || document.getElementById("projects-section");
@@ -272,11 +294,18 @@ export default function HeroNavbar() {
         if (targetId === "home") {
             targetY = 0;
         } else {
-            const el = document.getElementById(targetId) || (targetId === "works" ? document.getElementById("projects-section") : null);
+            const el =
+                document.getElementById(targetId) ||
+                (targetId === "works"
+                    ? document.getElementById("projects-section")
+                    : targetId === "contact"
+                        ? document.querySelector("footer")
+                        : null);
             if (el) {
                 const rect = el.getBoundingClientRect();
                 const currentScroll = window.scrollY || (lenis ? lenis.scroll : 0);
-                targetY = currentScroll + rect.top + offset;
+                const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                targetY = Math.min(maxScroll, Math.max(0, currentScroll + rect.top + offset));
             } else {
                 return;
             }
@@ -305,6 +334,7 @@ export default function HeroNavbar() {
     }, []);
 
     const isReducedMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const handleOpenMobileMenu = useCallback(() => openNavSheet(mobileSheetRef.current), []);
 
     return (
         <>
@@ -319,7 +349,11 @@ export default function HeroNavbar() {
                     transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
                     className="w-full pt-6 md:pt-8"
                 >
-                    <NavbarContent activeSection={activeSection} scrollToSection={scrollToSection} />
+                    <NavbarContent
+                        activeSection={activeSection}
+                        scrollToSection={scrollToSection}
+                        onOpenMobileMenu={handleOpenMobileMenu}
+                    />
                 </motion.nav>
             </div>
 
@@ -329,10 +363,18 @@ export default function HeroNavbar() {
                     <FloatingLiquidNavbar
                         activeSection={activeSection}
                         scrollToSection={scrollToSection}
+                        onOpenMobileMenu={handleOpenMobileMenu}
                         isReducedMotion={!!isReducedMotion}
                     />
                 )}
             </AnimatePresence>
+
+            {/* ── 3. Mobile Navigation Bottom Sheet (< 640px) ── */}
+            <MobileNavSheet
+                dialogRef={mobileSheetRef}
+                activeSection={activeSection}
+                onSelectSection={scrollToSection}
+            />
         </>
     );
 }

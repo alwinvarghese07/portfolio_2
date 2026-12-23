@@ -1,6 +1,6 @@
 export default function ExperienceHistory() {
     const experiences = [
-        { role: "UI/UX Designer", company: "ITProfound Inc.", period: "June 2025 - Present" },
+        { role: "UI/UX Designer", company: "ITProfound Inc.", period: "June 2025 - Nov 2026" },
         { role: "UI/UX Design Intern", company: "Binoric Inc.", period: "Aug 2024 - Dec 2024" },
         { role: "UI/UX Design Intern", company: "Malayala Manorama", period: "July 2024 - Aug 2024" },
     ];
@@ -22,7 +22,7 @@ export default function ExperienceHistory() {
                             } gap-1 sm:gap-0 group`}
                     >
                         <div className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-                            <span className="type-card-heading text-[18px] md:text-[19px] font-regular text-[#1A1A1A] group-hover:text-black transition-colors">
+                            <span className="type-card-heading text-[18px] md:text-[19px] font-normal text-[#1A1A1A] group-hover:text-black transition-colors">
                                 {exp.company}
                             </span>
                             <span className="type-metadata text-[#596272]">

@@ -187,7 +187,7 @@ export default function ProjectCard({
 
     if (id) {
         return (
-            <Link to={`/case-study/${id}`} className="group cursor-pointer block w-full border-0 outline-none focus:outline-none focus:ring-0 active:scale-[0.995] transition-transform duration-200">
+            <Link to={`/case-study/${id}`} className="group cursor-pointer block w-full border-0 outline-none focus-visible:ring-2 focus-visible:ring-[#168BEB] focus-visible:ring-offset-4 focus-visible:rounded-[24px] active:scale-[0.995] transition-transform duration-200">
                 {CardContent}
             </Link>
         );

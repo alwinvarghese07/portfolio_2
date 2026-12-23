@@ -1,10 +1,11 @@
-import { motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "motion/react";
 import { useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import spotifyLogo from "../assets/images/spotify.webp";
 
 export default function SpotifyCard() {
     const cardRef = useRef<HTMLAnchorElement>(null);
     const [isHovered, setIsHovered] = useState(false);
+    const shouldReduceMotion = useReducedMotion();
 
     // 3D Parallax Tilt Values
     const x = useMotionValue(0);
@@ -15,12 +16,12 @@ export default function SpotifyCard() {
     const mouseY = useSpring(y, { stiffness: 150, damping: 25 });
 
     // Rotate matrix based on distance from center
-    const rotateX = useTransform(mouseY, [-150, 150], [6, -6]);
-    const rotateY = useTransform(mouseX, [-150, 150], [-6, 6]);
+    const rotateX = useTransform(mouseY, [-150, 150], shouldReduceMotion ? [0, 0] : [6, -6]);
+    const rotateY = useTransform(mouseX, [-150, 150], shouldReduceMotion ? [0, 0] : [-6, 6]);
 
     // Parallax depth shift for album stack
-    const imageShiftX = useTransform(mouseX, [-150, 150], [-5, 5]);
-    const imageShiftY = useTransform(mouseY, [-150, 150], [-5, 5]);
+    const imageShiftX = useTransform(mouseX, [-150, 150], shouldReduceMotion ? [0, 0] : [-5, 5]);
+    const imageShiftY = useTransform(mouseY, [-150, 150], shouldReduceMotion ? [0, 0] : [-5, 5]);
 
     const handleMouseMove = (e: ReactMouseEvent<HTMLAnchorElement>) => {
         if (!cardRef.current) return;
@@ -119,6 +120,10 @@ export default function SpotifyCard() {
                             <img
                                 src={img.src}
                                 alt={img.alt}
+                                width={80}
+                                height={80}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-[74px] h-[74px] sm:w-[80px] sm:h-[80px] object-cover rounded-xl border border-white/90 shadow-[0_4px_14px_rgba(0,0,0,0.1)]"
                             />
                         </div>
@@ -128,7 +133,7 @@ export default function SpotifyCard() {
 
             {/* Bottom: Spotify link */}
             <div className="relative z-10" style={{ transform: "translateZ(20px)" }}>
-                <span className="text-[#007BFF] text-[14px] sm:text-[15px] font-semibold leading-none font-roobert inline-flex items-center gap-1 opacity-80 group-hover:opacity-100 transition-opacity duration-300">
+                <span className="text-[#005FCC] text-[14px] sm:text-[15px] font-semibold leading-none font-roobert inline-flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity duration-300">
                     Spotify ↗
                 </span>
             </div>

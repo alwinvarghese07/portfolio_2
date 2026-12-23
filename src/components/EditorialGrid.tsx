@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 interface GridHeartProps {
     className?: string;
@@ -9,15 +9,19 @@ interface GridHeartProps {
  * A larger, beating heart in line color #E2E2E2 placed at structural line intersections.
  */
 export function GridHeart({ className = "" }: GridHeartProps) {
+    const shouldReduceMotion = useReducedMotion();
+
     return (
         <div
             className={`absolute pointer-events-none select-none z-10 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center ${className}`}
             aria-hidden="true"
         >
             <motion.div
-                animate={{
-                    scale: [1, 1.3, 1, 1.18, 1],
-                }}
+                animate={
+                    shouldReduceMotion
+                        ? undefined
+                        : { scale: [1, 1.3, 1, 1.18, 1] }
+                }
                 transition={{
                     duration: 1.35,
                     repeat: Infinity,

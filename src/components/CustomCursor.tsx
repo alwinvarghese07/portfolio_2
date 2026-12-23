@@ -38,6 +38,7 @@ export default function CustomCursor() {
             if (cursorRef.current) cursorRef.current.style.display = 'none';
             return;
         }
+        document.documentElement.classList.add('custom-cursor-active');
 
         const isInteractive = (target: HTMLElement | null): boolean => {
             if (!target) return false;
@@ -400,12 +401,14 @@ export default function CustomCursor() {
             if (rafId) cancelAnimationFrame(rafId);
             isLoopRunning = false;
             document.body.style.userSelect = '';
+            document.documentElement.classList.remove('custom-cursor-active');
         };
     }, []);
 
     return (
         <div
             ref={cursorRef}
+            aria-hidden="true"
             className="fixed top-0 left-0 pointer-events-none z-10000 will-change-transform flex items-center justify-center opacity-0 transition-opacity duration-300"
         >
             {/* 1. FERRARI F1 CAR CURSOR */}
@@ -417,7 +420,7 @@ export default function CustomCursor() {
                 {/* Ferrari F1 Car Image */}
                 <img
                     src={ferrariCursor}
-                    alt="Ferrari F1 Cursor"
+                    alt=""
                     width={72}
                     className="w-[72px] h-auto object-contain pointer-events-none select-none relative z-10"
                     style={{ width: '72px', height: 'auto', objectFit: 'contain' }}

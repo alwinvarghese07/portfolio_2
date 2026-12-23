@@ -1,20 +1,20 @@
 import React, { useEffect, useRef, useState, useCallback } from "react";
 import Matter from "matter-js";
 
-// Import all 13 3D tool cushion PNG assets
-import jiraImg from "../assets/footer blocks/Blue Embossed Jira Logo Cushion.png";
-import miroImg from "../assets/footer blocks/Glossy Yellow Leather Miro Icon.png";
-import framerImg from "../assets/footer blocks/Inflatable Leather Framer Icon.png";
-import antigravityImg from "../assets/footer blocks/Inflatable Rainbow Antigravity Icon.png";
-import claudeImg from "../assets/footer blocks/Inflatable Terracotta Claude Starburst Icon.png";
-import raycastImg from "../assets/footer blocks/Padded Charcoal Leather R Logo.png";
-import notionImg from "../assets/footer blocks/Padded Leather Notion Cube Icon.png";
-import chatgptImg from "../assets/footer blocks/Plush Black ChatGPT Knot Icon.png";
-import figmaImg from "../assets/footer blocks/Plush Leather Figma Icon.png";
-import githubImg from "../assets/footer blocks/Plush Leather GitHub Octocat Icon.png";
-import jitterImg from "../assets/footer blocks/Puffy Purple Leather “Jttr” Icon.png";
-import slackImg from "../assets/footer blocks/Puffy Purple Slack Icon.png";
-import musicImg from "../assets/footer blocks/Stitched Leather Mango Music Icon.png";
+// Import all 13 3D tool cushion WebP assets (320x320 RGBA, >3.8x Retina for 72-84px display)
+import jiraImg from "../assets/footer blocks/jira.webp";
+import miroImg from "../assets/footer blocks/miro.webp";
+import framerImg from "../assets/footer blocks/framer.webp";
+import antigravityImg from "../assets/footer blocks/antigravity.webp";
+import claudeImg from "../assets/footer blocks/claude.webp";
+import raycastImg from "../assets/footer blocks/raycast.webp";
+import notionImg from "../assets/footer blocks/notion.webp";
+import chatgptImg from "../assets/footer blocks/chatgpt.webp";
+import figmaImg from "../assets/footer blocks/figma.webp";
+import githubImg from "../assets/footer blocks/github.webp";
+import jitterImg from "../assets/footer blocks/jitter.webp";
+import slackImg from "../assets/footer blocks/slack.webp";
+import musicImg from "../assets/footer blocks/music.webp";
 
 interface ToolItem {
     id: string;
@@ -640,7 +640,7 @@ export default function FooterPlayground({ onShakeReady }: FooterPlaygroundProps
                                 height={68}
                                 className="w-[52px] h-[52px] sm:w-[64px] sm:h-[64px] object-contain drop-shadow-sm transition-transform group-hover:scale-105"
                             />
-                            <span className="font-mono text-[10px] text-[#777] group-hover:text-black">
+                            <span className="font-mono text-[10px] text-[#666] group-hover:text-black">
                                 {tool.name}
                             </span>
                         </div>

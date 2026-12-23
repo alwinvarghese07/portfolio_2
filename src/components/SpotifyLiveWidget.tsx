@@ -61,7 +61,7 @@ export default function SpotifyLiveWidget() {
                   fill="#1ed760"
                 />
               </svg>
-              <span className="text-[11px] sm:text-[11.5px] font-regular text-[#666666] tracking-tight leading-none">
+              <span className="text-[11px] sm:text-[11.5px] font-normal text-[#666666] tracking-tight leading-none">
                 {isPlaying ? 'Currently listening to' : 'Paused on Spotify'}
               </span>
             </div>

@@ -2,8 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getCurrentlyPlaying } from './spotify-client';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // Allow cross-origin requests if needed
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  // Allow cross-origin read-only requests without credentials
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS');
   res.setHeader(
