@@ -12,6 +12,7 @@ export default function CustomCursor() {
     const isHoveringBento = useRef(false);
     const isClickable = useRef(false);
     const isMouseDownRef = useRef(false);
+    const isScrollbarDragging = useRef(false);
     const currentText = useRef<string | null>(null);
 
     // Position tracking
@@ -115,6 +116,75 @@ export default function CustomCursor() {
             }
         };
 
+        // Detect when the pointer is over the native vertical scrollbar gutter
+        const isOnVerticalScrollbar = (clientX: number, target?: EventTarget | null): boolean => {
+            const clientWidth = document.documentElement.clientWidth;
+            const innerWidth = window.innerWidth;
+            if (innerWidth > clientWidth) {
+                return clientX >= clientWidth;
+            }
+            // Fallback for overlay scrollbars floating over the rightmost edge of the root element
+            if (
+                target === document.documentElement &&
+                clientWidth > 0 &&
+                clientX >= clientWidth - 16
+            ) {
+                return true;
+            }
+            return false;
+        };
+
+        const resetCarAnimation = () => {
+            isHolding.current = false;
+            isLaunching.current = false;
+            isRecovering.current = false;
+            holdProgress.current = 0;
+            launchOffset.current = { x: 0, y: 0 };
+            document.body.style.userSelect = '';
+            if (roundCursorRef.current) {
+                roundCursorRef.current.style.transition = 'none';
+                roundCursorRef.current.style.transform = 'scale(1)';
+                roundCursorRef.current.style.opacity = '1';
+            }
+        };
+
+        const startScrollbarInteraction = () => {
+            isScrollbarDragging.current = true;
+            isMouseDownRef.current = true;
+            resetCarAnimation();
+            isVisible.current = false;
+            if (cursorRef.current) {
+                cursorRef.current.style.opacity = '0';
+            }
+        };
+
+        const endScrollbarInteraction = (clientX?: number, clientY?: number) => {
+            if (!isScrollbarDragging.current) return;
+            isScrollbarDragging.current = false;
+            isMouseDownRef.current = false;
+            resetCarAnimation();
+
+            const hasCoords = typeof clientX === 'number' && typeof clientY === 'number';
+            if (hasCoords) {
+                mousePos.current.x = clientX;
+                mousePos.current.y = clientY;
+                cursorPos.current.x = clientX;
+                cursorPos.current.y = clientY;
+                if (cursorRef.current) {
+                    cursorRef.current.style.transform = `translate3d(${clientX}px, ${clientY}px, 0)`;
+                }
+            }
+
+            const overScrollbar = hasCoords ? isOnVerticalScrollbar(clientX) : false;
+            if (!overScrollbar && hasCoords && clientX >= 0 && clientY >= 0 && clientX <= window.innerWidth && clientY <= window.innerHeight) {
+                isVisible.current = true;
+                if (cursorRef.current) {
+                    cursorRef.current.style.display = 'flex';
+                    cursorRef.current.style.opacity = '1';
+                }
+            }
+        };
+
         const updatePointerPosition = (clientX: number, clientY: number) => {
             mousePos.current.x = clientX;
             mousePos.current.y = clientY;
@@ -132,6 +202,33 @@ export default function CustomCursor() {
 
         const onPointerMove = (e: PointerEvent) => {
             if (e.pointerType === 'touch') return;
+
+            // Track position silently during scrollbar drag; restore immediately if button was released outside viewport
+            if (isScrollbarDragging.current) {
+                if ((e.buttons & 1) === 0) {
+                    endScrollbarInteraction(e.clientX, e.clientY);
+                } else {
+                    mousePos.current.x = e.clientX;
+                    mousePos.current.y = e.clientY;
+                    cursorPos.current.x = e.clientX;
+                    cursorPos.current.y = e.clientY;
+                }
+                return;
+            }
+
+            // Hide cursor cleanly and cancel any rev/hold while hovering over the native vertical scrollbar gutter
+            if (isOnVerticalScrollbar(e.clientX, e.target)) {
+                mousePos.current.x = e.clientX;
+                mousePos.current.y = e.clientY;
+                cursorPos.current.x = e.clientX;
+                cursorPos.current.y = e.clientY;
+                cancelHold();
+                if (isVisible.current) {
+                    isVisible.current = false;
+                    if (cursorRef.current) cursorRef.current.style.opacity = '0';
+                }
+                return;
+            }
 
             updatePointerPosition(e.clientX, e.clientY);
 
@@ -188,6 +285,14 @@ export default function CustomCursor() {
         const onPointerDown = (e: PointerEvent) => {
             if (e.pointerType === 'touch') return;
 
+            // Clicking or dragging the native vertical scrollbar must immediately hide the cursor and cancel animations
+            if (e.button === 0 && isOnVerticalScrollbar(e.clientX, e.target)) {
+                startScrollbarInteraction();
+                return;
+            }
+
+            if (isScrollbarDragging.current) return;
+
             if (e.button === 0) {
                 isMouseDownRef.current = true;
                 updatePointerPosition(e.clientX, e.clientY);
@@ -217,17 +322,38 @@ export default function CustomCursor() {
             startLoop();
         };
 
+        // Fallback mousedown listener for browsers that fire mousedown (not pointerdown) on native scrollbars
+        const onMouseDown = (e: MouseEvent) => {
+            if (e.button === 0 && isOnVerticalScrollbar(e.clientX, e.target)) {
+                startScrollbarInteraction();
+            }
+        };
+
         const onPointerUp = (e: PointerEvent) => {
             if (e.pointerType === 'touch') return;
             if (e.button === 0) {
+                if (isScrollbarDragging.current) {
+                    endScrollbarInteraction(e.clientX, e.clientY);
+                    return;
+                }
                 isMouseDownRef.current = false;
                 cancelHold();
                 startLoop();
             }
         };
 
+        const onMouseUp = (e: MouseEvent) => {
+            if (e.button === 0 && isScrollbarDragging.current) {
+                endScrollbarInteraction(e.clientX, e.clientY);
+            }
+        };
+
         const onCancel = () => {
-            cancelHold();
+            if (isScrollbarDragging.current) {
+                endScrollbarInteraction();
+            } else {
+                cancelHold();
+            }
         };
 
         const onMouseLeave = () => {
@@ -236,9 +362,25 @@ export default function CustomCursor() {
             if (cursorRef.current) cursorRef.current.style.opacity = '0';
         };
 
-        const onMouseEnter = () => {
+        const onMouseEnter = (e: MouseEvent) => {
+            if (isScrollbarDragging.current) {
+                if ((e.buttons & 1) === 0) {
+                    endScrollbarInteraction(e.clientX, e.clientY);
+                }
+                return;
+            }
+            if (isOnVerticalScrollbar(e.clientX, e.target)) {
+                return;
+            }
             isVisible.current = true;
-            if (cursorRef.current) cursorRef.current.style.opacity = '1';
+            cursorPos.current.x = e.clientX;
+            cursorPos.current.y = e.clientY;
+            mousePos.current.x = e.clientX;
+            mousePos.current.y = e.clientY;
+            if (cursorRef.current) {
+                cursorRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+                cursorRef.current.style.opacity = '1';
+            }
             startLoop();
         };
 
@@ -255,6 +397,8 @@ export default function CustomCursor() {
         window.addEventListener('pointerdown', onPointerDown, { capture: true, passive: true });
         window.addEventListener('pointerup', onPointerUp, { capture: true, passive: true });
         window.addEventListener('pointercancel', onPointerUp, { capture: true, passive: true });
+        window.addEventListener('mousedown', onMouseDown, { capture: true, passive: true });
+        window.addEventListener('mouseup', onMouseUp, { capture: true, passive: true });
         window.addEventListener('blur', onCancel);
         document.addEventListener('mouseleave', onMouseLeave);
         document.addEventListener('mouseenter', onMouseEnter);
@@ -273,6 +417,12 @@ export default function CustomCursor() {
         };
 
         const animate = () => {
+            if (isScrollbarDragging.current) {
+                isLoopRunning = false;
+                rafId = null;
+                return;
+            }
+
             const now = performance.now();
             const dt = Math.min((now - lastFrameTime.current) / 1000, 0.05);
             lastFrameTime.current = now;
@@ -394,6 +544,8 @@ export default function CustomCursor() {
             window.removeEventListener('pointerdown', onPointerDown, { capture: true });
             window.removeEventListener('pointerup', onPointerUp, { capture: true });
             window.removeEventListener('pointercancel', onPointerUp, { capture: true });
+            window.removeEventListener('mousedown', onMouseDown, { capture: true });
+            window.removeEventListener('mouseup', onMouseUp, { capture: true });
             window.removeEventListener('blur', onCancel);
             document.removeEventListener('mouseleave', onMouseLeave);
             document.removeEventListener('mouseenter', onMouseEnter);
